@@ -123,6 +123,8 @@ Infrahub 1.11.9 has no revert, so a rollback is a new branch that writes back th
 
 `rollback.py` diffs `main` with itself between `--before` and `--after` (`DiffUpdate`, then `DiffTree`), reads each changed object on `main` at `--before`, and writes it back on the rollback branch: attributes set back, deleted objects created again (with a new id), added objects deleted. It reports relationships that differ from their state at `--before`.
 
+[`scenarios/rollback_debug/`](scenarios/rollback_debug/) has the same rollback with full debug output, to see the data that goes to and comes from Infrahub.
+
 ### Services behind a router (second post)
 
 ```bash
@@ -165,6 +167,7 @@ The first traversal queries on a new branch take about 16 s each, so the first r
 | `scenarios/pci_demo.py` | PCI-DSS rule demo: `firewalls` (on main), `onboard` and `fix` (on a branch) |
 | `scenarios/rollback_demo.py` | Merges a bad cleanup of the Lyon services, to have something to roll back |
 | `scenarios/rollback.py` | Builds a rollback branch from the diff of `main` between two times and its state before |
+| `scenarios/rollback_debug/rollback_debug.py` | The same rollback, with every GraphQL request, response and decision printed; `--dry-run` sends no write |
 | `checks-repo/.infrahub.yml` | Declares the two queries and the two checks |
 | `checks-repo/checks/route_reflector_redundancy.py` | No PE may keep fewer than two active route reflectors |
 | `checks-repo/checks/pci_firewalls.py` | Every path from a PCI-DSS service to a PE crosses a certified firewall |
