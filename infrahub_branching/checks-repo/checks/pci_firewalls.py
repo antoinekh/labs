@@ -33,7 +33,7 @@ class PciFirewalls(InfrahubCheck):
                     shortest_paths_only=False,
                     branch=self.branch_name,
                 )
-                # A search cut short by the server time budget may miss the bypass path.
+                # A search cut short by the server may miss the bypass path.
                 if result.truncated_at_depth is not None:
                     self.log_error(
                         message=f"{service_name} to {pe_name}: the path search stopped at depth {result.truncated_at_depth}, so the rule cannot be confirmed",
