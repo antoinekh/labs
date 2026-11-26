@@ -1,0 +1,7 @@
+# {{ virtualmachine.name }}: policy tags and PCI logging, from the Firewall policy custom objects
+{%- for policy in custom_objects.firewall_policy.filter(manager=virtualmachine) %}
+set device-group {{ policy.cluster }} pre-rulebase security rules {{ policy.name }} tag [ {{ policy.compliance }} ]
+{%- if policy.compliance == "pci" %}
+set device-group {{ policy.cluster }} pre-rulebase security rules {{ policy.name }} log-setting pci-siem
+{%- endif %}
+{%- endfor %}

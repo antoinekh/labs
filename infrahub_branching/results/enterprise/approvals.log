@@ -1,0 +1,65 @@
+# Infrahub Enterprise 1.11.12, approvals required = 1, revoke on change = true, 2026-11-10
+# STACK=enterprise ./run.sh python /lab/enterprise/approvals.py <scenario>
+
+# Gate: maint-rr-lys-01, author alice, reviewers bob and carol
+  alice  set rr-lys-01 to maintenance, open the proposed change
+         check  Check: pci_firewalls: success
+         check  Check: pe_route_reflector_redundancy: failure
+         check  Data Integrity: success
+         check  Schema Integrity: success
+  alice  merge: no approval, failed check               REFUSED  1 approval is required, got 0. Proposed change `Drain rr-lys-01` cannot be merged.
+  alice  approve her own change                         REFUSED  You are not allowed to review proposed changes
+  bob    approve                                        OK
+  alice  merge: approved, failed check                  REFUSED  Unable to merge proposed change containing failing checks
+  alice  fix: 8 PE sessions to rr-mrs-01, run the checks again
+         check  Check: pci_firewalls: success
+         check  Check: pe_route_reflector_redundancy: success
+         check  Data Integrity: success
+         check  Schema Integrity: success
+         state=open approved_by=['Bob'] rejected_by=[]
+  alice  merge: checks pass, approval before the fix    REFUSED  1 approval has been revoked due to recent changes. 1 approval is required, got 0. Proposed change `Drain rr-lys-01` cannot be merged.
+         state=open approved_by=[] rejected_by=[]
+  carol  reject                                         OK
+  alice  merge: rejected by carol, no approval          REFUSED  1 approval is required, got 0. Proposed change `Drain rr-lys-01` cannot be merged.
+  bob    approve again                                  OK
+         state=open approved_by=['Bob'] rejected_by=['Carol']
+  alice  merge: approved by bob, rejected by carol      OK
+         state=merged approved_by=['Bob'] rejected_by=['Carol']
+
+# Self-review: bob opens a proposed change on his own work
+  bob    approve his own proposed change                REFUSED  You cannot review your own proposed changes
+# Self-review: bob writes the change, alice opens the proposed change
+  bob    approve the change he wrote                    OK
+         check  Check: pci_firewalls: success
+         check  Check: pe_route_reflector_redundancy: success
+         check  Data Integrity: success
+         check  Schema Integrity: success
+  alice  merge                                          OK
+# Revoke: a rebase after the approval, with nothing new on the branch itself
+         check  Check: pci_firewalls: success
+         check  Check: pe_route_reflector_redundancy: success
+         check  Data Integrity: success
+         check  Schema Integrity: success
+  bob    approve                                        OK
+  admin  change pe-lys-01 on main
+  alice  rebase the branch                              OK
+  alice  ask for an approval revoke check               OK
+         state=open approved_by=[] rejected_by=[]
+  alice  merge                                          REFUSED  1 approval is required, got 0. Proposed change `Drain pe-par-03` cannot be merged.
+         state=open approved_by=[] rejected_by=[]
+
+# Break-glass: alice
+  alice  merge the branch with no proposed change       REFUSED  Branches cannot be merged through `BranchMerge` mutation if proposed changes approvals are required.
+  alice  edit main directly                             REFUSED  You do not have one of the following permissions: object:Net:Device:update:allow_default
+  alice  write bob into approved_by                     REFUSED  Field 'approved_by' is not defined by type 'CoreProposedChangeUpdateInput'.
+         state=open approved_by=[] rejected_by=[]
+  alice  merge                                          REFUSED  1 approval is required, got 0. Proposed change `Drain pe-par-04` cannot be merged.
+# Break-glass: admin (Super Administrator)
+  admin  edit main directly                             OK
+  admin  approve his own proposed change                REFUSED  You cannot review your own proposed changes
+         check  Check: pci_firewalls: success
+         check  Check: pe_route_reflector_redundancy: success
+         check  Data Integrity: success
+         check  Schema Integrity: success
+  admin  merge with no approval                         OK
+  admin  merge a branch with no proposed change         OK

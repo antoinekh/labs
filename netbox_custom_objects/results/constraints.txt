@@ -1,0 +1,11 @@
+--- PCI policy without an audit date
+{"__all__":["A PCI policy needs the date of its last audit."]} HTTP 400
+--- second cardholder-data on fw-jbb-109
+{"__all__":["Firewall policy with this Cluster content type, Cluster object id and Name already exists."]} HTTP 400
+--- compliance value outside the choice set
+{"compliance":["sox is not a valid choice."]} HTTP 400
+--- a device as the cluster
+{"cluster":["Object type 'dcim.device' is not allowed for this field."]} HTTP 400
+--- direct SQL insert of a PCI policy with no audit date
+ERROR:  new row for relation "custom_objects_1" violates check constraint "custom_objects_1_pci_needs_audit_check"
+DETAIL:  Failing row contains (13, null, null, null, null, null, null, sql-bypass, pci, null, null, null, ).

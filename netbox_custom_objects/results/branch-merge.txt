@@ -1,0 +1,14 @@
+main: type 4 (merge_test_c), object 1
+  retry 1: PATCH plugins/custom-objects/merge-tests-c/1/ returned 500: {"error": "column custom_objects_4.ticket does not exist\nLINE 1: ...objects_4\".\"owner_id\", \"custom_objects_4\".\"name\", \"custom_ob...\n                                                          
+branch clgcngek: field ticket added, object 1 ticket=CHG-1, new object 2 ticket=CHG-2
+GET plugins/custom-objects/merge-tests-c/1/: 400 Selected branch is not ready.
+after merge, object 1 (before-branch) in main: ticket= None
+after merge, object 2 (in-branch) in main: ticket= 'CHG-2'
+ schema | id |     name      | ticket 
+--------+----+---------------+--------
+ branch |  1 | before-branch | CHG-1
+ branch |  2 | in-branch     | CHG-2
+ main   |  1 | before-branch | 
+ main   |  2 | in-branch     | CHG-2
+(4 rows)
+

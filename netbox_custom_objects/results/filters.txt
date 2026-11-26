@@ -1,0 +1,11 @@
+REST compliance=pci                             3 policies
+REST last_audit=2026-09-30                      2 policies
+REST last_audit__lt=2026-10-01                  9 policies
+REST last_audit__gte=2030-01-01                 9 policies
+REST last_audit__empty=true                     9 policies
+REST compliance=pci&last_audit__lt=2026-10-01   3 policies
+REST name__ic=card                              2 policies
+REST compliance__n=pci                          6 policies
+GraphQL compliance=pci, last_audit < 2026-10-01:
+   fw-jbb-104 / cardholder-data 2026-09-30
+   fw-jbb-104 / atm-network 2026-09-30

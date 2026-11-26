@@ -1,0 +1,39 @@
+ Container infrahub-atlas-message-queue-1 Running 
+ Container infrahub-atlas-cache-1 Running 
+ Container infrahub-atlas-database-1 Running 
+ Container infrahub-atlas-task-manager-db-1 Running 
+ Container infrahub-atlas-task-manager-1 Running 
+ Container infrahub-atlas-infrahub-server-1 Running 
+ Container infrahub-atlas-task-manager-db-1 Waiting 
+ Container infrahub-atlas-task-manager-db-1 Healthy 
+ Container infrahub-atlas-task-manager-1 Waiting 
+ Container infrahub-atlas-database-1 Waiting 
+ Container infrahub-atlas-message-queue-1 Waiting 
+ Container infrahub-atlas-cache-1 Waiting 
+ Container infrahub-atlas-task-manager-1 Healthy 
+ Container infrahub-atlas-cache-1 Healthy 
+ Container infrahub-atlas-database-1 Healthy 
+ Container infrahub-atlas-message-queue-1 Healthy 
+ Container infrahub-atlas-task-worker-run-2bb1381e4896 Creating 
+ Container infrahub-atlas-task-worker-run-2bb1381e4896 Created 
+2026-11-05T16:38:12.565960Z  --- step 6: A bad cleanup merged, then rolled back
+2026-11-05T16:38:29.112386Z  proposed change 18e5304d-d10e-d842-3cc4-c51155cde95f merged
+2026-11-05T16:38:54.134670Z  run /lab/scenarios/rollback.py --before 2026-11-05T15:38:53.516317Z --after 2026-11-05T16:38:34.114380Z --branch rollback-cleanup-lys
+create svc-pe-lys-02-2 again with its values at 2026-11-05T15:38:53.516317Z: new id 18e53395-eee6-28b9-3cc0-c51e981d6c9e
+set svc-pe-lys-03-1 criticality back to 'critical'
+set svc-pe-lys-02-1 criticality back to 'high'
+set svc-pe-lys-01-2 criticality back to 'high'
+pe-lys-02 services: back to its state at 2026-11-05T15:38:53.516317Z
+branch rollback-cleanup-lys ready: open a proposed change to review the rollback
+2026-11-05T16:39:08.237462Z  proposed change Roll back the Lyon cleanup: 18e53396-81e3-e7be-3cc8-c517bbf40287
+2026-11-05T16:39:22.967185Z  proposed change 18e53396-81e3-e7be-3cc8-c517bbf40287 merged
+2026-11-05T16:39:42.987476Z  --- step 7: Bulk owner change, left open
+2026-11-05T16:39:45.230362Z  branch bulk-owner created
+2026-11-05T16:39:47.051344Z  bulk-owner: owner of 10 services set to team-noc
+2026-11-05T16:40:09.487788Z  --- step 8: A change on the OpsMill demo objects
+2026-11-05T16:40:12.413345Z  branch demo-edge-maintenance created
+2026-11-05T16:40:13.970605Z  demo-edge-maintenance: atl1-core1 status = maintenance
+2026-11-05T16:40:14.032657Z  demo-edge-maintenance: atl1-core2 status = maintenance
+2026-11-05T16:40:15.219000Z  demo-edge-maintenance: VLAN atl1_server deleted
+2026-11-05T16:40:21.849407Z  proposed change Edge maintenance on the demo sites: 18e533a7-a466-4472-3cca-c51f29b6b6d4
+2026-11-05T16:40:41.867772Z  done in 149 s

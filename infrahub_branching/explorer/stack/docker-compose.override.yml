@@ -1,0 +1,23 @@
+---
+# Clean demo stack for the Graph Atlas; its own ports, so it can run beside the infrahub-bench lab.
+x-no-proxy: &no_proxy
+  NO_PROXY: &no_proxy_value "localhost,127.0.0.0/8,10.0.0.0/8,172.0.0.0/8,192.168.0.0/16,infrahub-server,task-worker,task-manager,task-manager-db,database,message-queue,cache"
+  no_proxy: *no_proxy_value
+  INFRAHUB_ANALYTICS_ENABLE: "false"
+
+services:
+  database:
+    environment:
+      <<: *no_proxy
+    ports: !override
+      - 7688:7687
+  message-queue:
+    ports: !reset []
+  infrahub-server:
+    environment: *no_proxy
+    ports: !override
+      - 8010:8000
+  task-worker:
+    environment: *no_proxy
+  task-manager:
+    environment: *no_proxy

@@ -1,0 +1,85 @@
+schema_version: '1'
+types:
+- name: firewall_policy
+  slug: firewall-policies
+  version: 1.1.0
+  verbose_name: Firewall policy
+  verbose_name_plural: Firewall policies
+  description: Security policy of a firewall cluster, with its compliance scope
+  group_name: Security
+  fields:
+  - id: 1
+    name: cluster
+    type: object
+    label: Cluster
+    description: HA pair (virtual chassis) or virtual firewall cluster
+    required: true
+    weight: 120
+    is_polymorphic: true
+    related_name: firewall_policies
+    related_object_types:
+    - dcim/virtualchassis
+    - virtualization/cluster
+  - id: 2
+    name: vendor
+    type: object
+    label: Vendor
+    weight: 130
+    on_delete_behavior: protect
+    related_name: firewall_policies
+    related_object_type: dcim/manufacturer
+  - id: 3
+    name: name
+    type: text
+    label: Name
+    primary: true
+    required: true
+  - id: 4
+    name: compliance
+    type: select
+    label: Compliance
+    required: true
+    weight: 110
+    choice_set: Firewall compliance
+  - id: 5
+    name: last_audit
+    type: date
+    label: Last audit
+    weight: 140
+  - id: 6
+    name: manager
+    type: object
+    label: Manager
+    weight: 135
+    related_name: firewall_policies
+    related_object_filter:
+      role: firewall-manager
+    related_object_type: virtualization/virtualmachine
+  - id: 7
+    name: audit_ticket
+    type: url
+    label: Audit ticket
+    weight: 145
+  - id: 8
+    name: next_review
+    type: date
+    label: Next review
+    weight: 150
+  constraints:
+  - name: name_per_cluster
+    fields:
+    - 1
+    - 3
+    description: A policy name is unique within its cluster
+  - name: pci_needs_audit
+    type: check
+    condition:
+    - field: 4
+      value: pci
+      lookup: exact
+    rule:
+    - field: 5
+      value: false
+      lookup: isnull
+    error_message: A PCI policy needs the date of its last audit.
+    description: PCI policies are audited every year

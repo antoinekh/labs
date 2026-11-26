@@ -1,0 +1,22 @@
+diffs:
+- slug: firewall-policies
+  name: firewall_policy
+  is_new: false
+  has_changes: true
+  has_destructive_changes: false
+  cot_changes:
+    version:
+    - 1.0.0
+    - 1.1.0
+  field_changes:
+  - op: add
+    schema_id: 8
+    db_name: null
+    schema_def:
+      id: 8
+      name: next_review
+      type: date
+      label: Next review
+      weight: 150
+  constraint_changes: []
+  warnings: []

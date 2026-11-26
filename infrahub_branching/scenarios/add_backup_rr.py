@@ -8,8 +8,7 @@ from infrahub_sdk import InfrahubClient
 ASN = 64500
 
 
-async def main(branch: str, drained: str, backup: str) -> None:
-    client = InfrahubClient()
+async def add_backup_sessions(client: InfrahubClient, branch: str, drained: str, backup: str) -> int:
     drained_rr = await client.get(kind="NetDevice", name__value=drained, branch=branch, include=["bgp_sessions"])
     backup_rr = await client.get(kind="NetDevice", name__value=backup, branch=branch)
     backup_loopback = (await client.filters(kind="NetBgpSession", device__ids=[backup_rr.id], branch=branch, limit=1))[
@@ -44,6 +43,11 @@ async def main(branch: str, drained: str, backup: str) -> None:
         )
         await rr_side.save()
         added += 1
+    return added
+
+
+async def main(branch: str, drained: str, backup: str) -> None:
+    added = await add_backup_sessions(InfrahubClient(), branch=branch, drained=drained, backup=backup)
     print(f"branch={branch} backup={backup} pe_sessions_added={added}")
 
 

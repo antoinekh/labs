@@ -1,0 +1,14 @@
+services:
+  netbox:
+    image: netbox-custom-objects-lab:v4.7.4
+    pull_policy: never
+    build:
+      context: .
+      dockerfile: Dockerfile-Plugins
+    ports:
+      - "8890:8080"
+    healthcheck:
+      start_period: 600s
+  netbox-worker:
+    image: netbox-custom-objects-lab:v4.7.4
+    pull_policy: never

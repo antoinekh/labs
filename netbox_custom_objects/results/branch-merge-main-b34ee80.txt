@@ -1,0 +1,10 @@
+main: type 5 (merge_test_d), object 1
+branch r1pwm7gm: field ticket added, object 1 ticket=CHG-1, new object 2 ticket=CHG-2
+after merge, object 1 (before-branch) in main: ticket=None
+after merge, object 2 (in-branch) in main: ticket='CHG-2'
+ id |     name      | ticket 
+----+---------------+--------
+  1 | before-branch | 
+  2 | in-branch     | CHG-2
+(2 rows)
+

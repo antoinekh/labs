@@ -1,0 +1,18 @@
+# First run of the gate scenario (2026-11-10), before the script waited for the repository checks.
+# Proposed change "Drain rr-lys-01" approved by bob, then merged by alice with rr-lys-01 in maintenance:
+# only Data Integrity and Schema Integrity existed, the repository checks had no validator yet.
+# task-worker log (one task worker):
+15:26:24 Beginning subflow run 'Evaluating user-defined checks on repository network-checks'
+15:26:41 CoreUserValidatorCreate "Check: pci_firewalls": 'A merge is currently in progress; writes are temporarily blocked. Please retry shortly.' (MERGE_IN_PROGRESS)
+15:26:41 CoreUserValidatorCreate "Check: pe_route_reflector_redundancy": same error
+15:26:44 Beginning subflow run 'Merge maint-rr-lys-01 > main in git repository'
+# Final state: proposed change merged, approved_by=['Bob'], validators: Data Integrity success, Schema Integrity success.
+
+# Live test in the web interface (2026-11-10): alice opens "Drain rr-par-01 (2)" (rr-par-01 in maintenance), bob approves through the API, alice clicks Merge at once.
+15:58:45 proposed change opened by alice, approved by bob
+15:58:47 Data Integrity: success
+15:58:55 Schema Integrity: success
+15:58:56 merge flow: "Proposed change is eligible to be merged" -> state merged
+15:59:04 Check: pe_route_reflector_redundancy started
+15:59:19 Check: pe_route_reflector_redundancy: failure (on a merged proposed change)
+# A first attempt on "Drain rr-par-01", clicked after 15:58:17 when the checks existed, was refused: "Unable to merge proposed change containing failing checks".

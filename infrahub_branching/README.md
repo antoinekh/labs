@@ -12,11 +12,12 @@ No containerlab: the lab is the Infrahub release compose file, a Gitea server fo
 | Path | Content |
 |------|---------|
 | `docker-compose.yml`, `docker-compose.override.yml` | The stack (see [Setup](#1-setup)) |
-| `run.sh` | Runs a command in a one-off task-worker container, with this folder on `/lab` |
+| `run.sh` | Runs a command in a one-off task-worker container, with this folder on `/lab` (`STACK=enterprise` for the Enterprise stack) |
 | `setup/` | The `Net` schema and the data generator |
 | `measure/` | The scripts behind every number of the first post |
 | `scenarios/` | The scripts of the demos: maintenance gate, rollback, Graph Traversal, PCI-DSS rule |
 | `checks-repo/` | The Infrahub repository with the two checks and their queries |
+| `enterprise/` | The same lab on Infrahub Enterprise, for the change approval policy: see [enterprise/README.md](enterprise/README.md) |
 | `results/` | Raw logs, Prefect exports and screenshots, one folder per measurement |
 
 ## 1. Setup

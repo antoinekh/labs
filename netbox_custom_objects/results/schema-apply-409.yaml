@@ -1,0 +1,6 @@
+error: destructive_changes
+detail: 'Schema contains destructive field removals for COT(s): firewall-policies.
+  Pass allow_destructive=True to apply them.'
+destructive_slugs:
+- firewall-policies
+ HTTP 409

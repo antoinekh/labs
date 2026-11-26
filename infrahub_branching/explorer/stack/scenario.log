@@ -1,0 +1,57 @@
+ Container infrahub-atlas-task-manager-db-1 Running 
+ Container infrahub-atlas-task-manager-1 Running 
+ Container infrahub-atlas-message-queue-1 Running 
+ Container infrahub-atlas-cache-1 Running 
+ Container infrahub-atlas-database-1 Running 
+ Container infrahub-atlas-infrahub-server-1 Running 
+ Container infrahub-atlas-task-manager-db-1 Waiting 
+ Container infrahub-atlas-task-manager-db-1 Healthy 
+ Container infrahub-atlas-database-1 Waiting 
+ Container infrahub-atlas-message-queue-1 Waiting 
+ Container infrahub-atlas-cache-1 Waiting 
+ Container infrahub-atlas-task-manager-1 Waiting 
+ Container infrahub-atlas-database-1 Healthy 
+ Container infrahub-atlas-message-queue-1 Healthy 
+ Container infrahub-atlas-cache-1 Healthy 
+ Container infrahub-atlas-task-manager-1 Healthy 
+ Container infrahub-atlas-task-worker-run-e43487d58bb8 Creating 
+ Container infrahub-atlas-task-worker-run-e43487d58bb8 Created 
+2026-11-05T15:32:33.444030Z  --- step 1: Net schema and a 3-site backbone
+ schema '/lab/setup/net.yml' loaded successfully
+ 1 schema processed in 12.615 seconds.
+ Waiting for schema to sync across all workers
+ Waiting for schema to sync across all workers
+ Waiting for schema to sync across all workers
+ Waiting for schema to sync across all workers
+ Waiting for schema to sync across all workers
+ Schema updated on all workers.
+2026-11-05T15:33:03.055068Z  run /lab/setup/gen_data.py --sites 3
+sites=3 devices=21 interfaces=74 intercos=37 bgp_sessions=48 services=24 seconds=29.8
+2026-11-05T15:33:54.374533Z  --- step 2: PCI firewalls on main
+2026-11-05T15:33:54.374682Z  run /lab/scenarios/pci_demo.py firewalls
+fw-par-01: pci_certified=True, linked to pe-par-01 on main
+fw-par-02: pci_certified=False, linked to pe-par-01 on main
+2026-11-05T15:34:20.322409Z  --- step 3: Maintenance of rr-lys-01, with a conflict on main
+2026-11-05T15:34:23.078041Z  branch maint-rr-lys-01 created
+2026-11-05T15:34:24.178826Z  maint-rr-lys-01: rr-lys-01.status = maintenance
+2026-11-05T15:34:44.196783Z  run /lab/scenarios/add_backup_rr.py --branch maint-rr-lys-01 --drained rr-lys-01 --backup rr-mrs-01
+branch=maint-rr-lys-01 backup=rr-mrs-01 pe_sessions_added=8
+2026-11-05T15:35:14.436446Z  main: rr-lys-01.status = down
+2026-11-05T15:35:15.693548Z  proposed change Maintenance on rr-lys-01: 18e53019-fd13-32cb-3ccb-c51e7a627d6f
+2026-11-05T15:35:37.798580Z  maint-rr-lys-01: conflict on rr-lys-01.status resolved for the branch
+2026-11-05T15:36:02.625007Z  proposed change 18e53019-fd13-32cb-3ccb-c51e7a627d6f merged
+2026-11-05T15:36:22.645344Z  --- step 4: Rebase
+2026-11-05T15:36:26.086819Z  branch rebase-demo created
+2026-11-05T15:36:28.870854Z  rebase-demo: svc-pe-par-01-2.criticality = low
+2026-11-05T15:36:50.541427Z  main: svc-pe-par-01-1.owner = team-changed-on-main
+2026-11-05T15:37:26.190275Z  rebase-demo rebased
+2026-11-05T15:37:46.211132Z  --- step 5: PCI onboarding: a failing change, then its fix
+2026-11-05T15:37:48.539937Z  branch pci-onboarding created
+2026-11-05T15:37:48.540046Z  run /lab/scenarios/pci_demo.py onboard --branch pci-onboarding
+svc-pe-par-01-1: compliance=pci_dss, attached to pe-par-01 and fw-par-02 on pci-onboarding
+2026-11-05T15:38:19.028128Z  run /lab/scenarios/pci_demo.py fix --branch pci-onboarding
+svc-pe-par-01-1: attached only to fw-par-01 on pci-onboarding
+2026-11-05T15:38:46.656703Z  --- step 6: A bad cleanup merged, then rolled back
+2026-11-05T15:38:48.658367Z  run /lab/scenarios/rollback_demo.py
+cleanup-lys: criticality set to low on svc-pe-lys-01-2, svc-pe-lys-02-1, svc-pe-lys-03-1, svc-pe-lys-02-2 deleted
+proposed change 18e5304d-d10e-d842-3cc4-c51155cde95f
