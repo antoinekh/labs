@@ -1,5 +1,5 @@
-# Our AS64500 (border, FRR) sends its pre-policy Adj-RIB-In and its Loc-RIB
-# to RAVEN over BMP. The external networks run SR Linux, which has no BMP and
+# Our AS64500 (border, FRR) sends its pre-policy and post-policy Adj-RIB-In
+# and its Loc-RIB to RAVEN over BMP. The external networks run SR Linux, which has no BMP and
 # no RPKI client, so only the FRR border talks to RAVEN and the RTR cache.
 name: raven-rpki-aspa
 

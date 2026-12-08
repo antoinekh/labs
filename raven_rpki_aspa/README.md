@@ -119,7 +119,7 @@ The exporter is for the flagged postures only: one series per route of a full ta
 
 ## Notes
 
-- **FRR BMP.** `-M bmp -M rpki` in `configs/daemons`. Each eBGP session has `soft-reconfiguration inbound`: without it, FRR 10.2 sends only End-of-RIB markers to a new BMP station in pre-policy mode. A `bmp monitor` line added to a live BMP session sends no existing routes: remove and add the `bmp connect` line to reconnect.
+- **FRR BMP.** `-M bmp -M rpki` in `configs/daemons`. Each eBGP session has `soft-reconfiguration inbound`: without it, FRR keeps no Adj-RIB-In, so it sends only End-of-RIB markers to a new BMP station in pre-policy mode. A `bmp monitor` line added to a live BMP session sends no existing routes: remove and add the `bmp connect` line to reconnect.
 
   ```text
   router bgp 64500
