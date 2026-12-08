@@ -1,0 +1,44 @@
+
+== rov on
+Thu Dec  3 12:41:41 UTC 2026
+
+== raven status
+RAVEN v0.5.0  uptime 10m57s
+
+Route Table: 27 routes in the default view (adj-rib-in-pre + loc-rib)
+  secured              5
+  path-only            1
+  origin-only          3
+  unverified           1
+  path-suspect         10
+  origin-invalid       7
+By RIB:
+  adj-rib-in-pre       19
+  loc-rib              8
+
+RPKI: 8 VRPs (serial 0)
+
+BMP Peers: 4
+  ROUTER  PEER      TYPE     ASN    STATE  ROUTES
+  border  loc-rib   loc-rib  64500  up     8
+  border  10.0.3.2  global   64503  up     9
+  border  10.0.2.2  global   64502  up     2
+  border  10.0.1.2  global   64501  up     8
+
+== raven routes --posture origin-invalid
+PREFIX                    ROUTER  PEER      RIB             ORIGIN   ROV      ASPA     POSTURE         VRP                          ASPA PROCEDURE  PROCEDURE SOURCE  FAILING HOP
+198.51.100.0/26           border  10.0.1.2  adj-rib-in-pre  AS65538  Invalid  Unknown  origin-invalid  198.51.100.0/26-26 AS65537   downstream      config-asn        -
+198.51.100.0/26           border  10.0.3.2  adj-rib-in-pre  AS65538  Invalid  Invalid  origin-invalid  198.51.100.0/26-26 AS65537   upstream        config-asn        64504->64503
+198.51.100.64/27          border  10.0.1.2  adj-rib-in-pre  AS65539  Invalid  Unknown  origin-invalid  198.51.100.64/26-26 AS65539  downstream      config-asn        -
+198.51.100.64/27          border  10.0.3.2  adj-rib-in-pre  AS65539  Invalid  Invalid  origin-invalid  198.51.100.64/26-26 AS65539  upstream        config-asn        64504->64503
+198.51.100.128/26         border  10.0.1.2  adj-rib-in-pre  AS65540  Invalid  Unknown  origin-invalid  198.51.100.128/26-26 AS0     downstream      config-asn        -
+198.51.100.128/26         border  10.0.3.2  adj-rib-in-pre  AS65540  Invalid  Invalid  origin-invalid  198.51.100.128/26-26 AS0     upstream        config-asn        64504->64503
+203.0.113.128/25          border  10.0.2.2  adj-rib-in-pre  AS64502  Invalid  Valid    origin-invalid  203.0.113.0/24-24 AS64500    upstream        config-asn        -
+
+== raven routes --rib loc-rib --posture path-suspect
+PREFIX                    ROUTER  PEER  RIB      ORIGIN   ROV       ASPA     POSTURE       VRP                          ASPA PROCEDURE  PROCEDURE SOURCE  FAILING HOP
+192.0.2.0/26              border  -     loc-rib  AS64510  Valid     Invalid  path-suspect  192.0.2.0/26-26 AS64510      upstream        config-asn        64504->64503
+192.0.2.64/26             border  -     loc-rib  AS64511  Valid     Invalid  path-suspect  192.0.2.64/26-26 AS64511     upstream        config-asn        64504->64503
+192.0.2.128/26            border  -     loc-rib  AS64510  NotFound  Invalid  path-suspect  -                            upstream        config-asn        64504->64503
+192.0.2.192/26            border  -     loc-rib  AS65536  NotFound  Invalid  path-suspect  -                            upstream        config-asn        64504->64503
+198.51.100.64/26          border  -     loc-rib  AS65539  Valid     Invalid  path-suspect  198.51.100.64/26-26 AS65539  upstream        config-asn        64504->64503

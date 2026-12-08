@@ -1,0 +1,89 @@
+bmp:
+  listen: "0.0.0.0:11019"
+
+rtr:
+  rtr-version: auto
+  caches:
+    - address: "172.31.94.11:8282"
+      preference: 1
+      transport: tcp
+
+validation:
+  rov: true
+  aspa: true
+  aspa-default-procedure: upstream
+  # The role of each neighbor AS picks the ASPA procedure: downstream for a
+  # provider, upstream for the others. Loc-RIB routes match on the first AS.
+  aspa-peers:
+    - asn: 64501
+      neighbor-role: provider
+    - asn: 64502
+      neighbor-role: peer
+    - asn: 64503
+      neighbor-role: customer
+
+outputs:
+  prometheus:
+    listen: "0.0.0.0:9595"
+    path: "/metrics"
+
+api:
+  listen: "0.0.0.0:11020"
+
+logging:
+  level: info
+  format: json
+
+events:
+  rules:
+    # Someone else originates a prefix that only AS64500 may originate.
+    - name: "my-prefix-hijacked"
+      trigger:
+        type: protected_asn
+        asns: [64500]
+      cooldown: 60s
+      actions:
+        - type: log
+          level: warn
+        - type: webhook
+          url: "http://172.31.94.13:9999"
+          max_attempts: 2
+          timeout: 3s
+
+    # A best path (the route that carries traffic) becomes a likely leak.
+    - name: "best-path-leak"
+      trigger:
+        type: compound
+        operator: and
+        triggers:
+          - type: posture_change
+            postures: ["path-suspect"]
+          - type: rib
+            ribs: ["loc-rib"]
+      cooldown: 60s
+      actions:
+        - type: log
+          level: warn
+        - type: webhook
+          url: "http://172.31.94.13:9999"
+          max_attempts: 2
+          timeout: 3s
+
+    # A best path becomes RPKI invalid.
+    - name: "best-path-origin-invalid"
+      trigger:
+        type: compound
+        operator: and
+        triggers:
+          - type: posture_change
+            postures: ["origin-invalid"]
+          - type: rib
+            ribs: ["loc-rib"]
+      cooldown: 60s
+      actions:
+        - type: log
+          level: warn
+        - type: webhook
+          url: "http://172.31.94.13:9999"
+          max_attempts: 2
+          timeout: 3s

@@ -1,0 +1,24 @@
+set / network-instance default type default
+set / network-instance default admin-state enable
+set / routing-policy policy ACCEPT-ALL default-action policy-result accept
+set / network-instance default protocols bgp autonomous-system 64502
+set / network-instance default protocols bgp router-id 10.255.0.3
+set / network-instance default protocols bgp afi-safi ipv4-unicast admin-state enable
+set / interface ethernet-1/1 admin-state enable
+set / interface ethernet-1/1 subinterface 0 admin-state enable
+set / interface ethernet-1/1 subinterface 0 ipv4 admin-state enable
+set / interface ethernet-1/1 subinterface 0 ipv4 address 10.0.2.2/30
+set / network-instance default interface ethernet-1/1.0
+set / interface lo0 admin-state enable
+set / interface lo0 subinterface 0 admin-state enable
+set / interface lo0 subinterface 0 ipv4 admin-state enable
+set / interface lo0 subinterface 0 ipv4 address 198.51.100.225/27
+set / network-instance default interface lo0.0
+set / routing-policy prefix-set OWN prefix 198.51.100.224/27 mask-length-range exact
+set / routing-policy policy EXPORT-OWN default-action policy-result reject
+set / routing-policy policy EXPORT-OWN statement own match prefix prefix-set OWN
+set / routing-policy policy EXPORT-OWN statement own action policy-result accept
+set / network-instance default protocols bgp group PEERS export-policy [ EXPORT-OWN ]
+set / network-instance default protocols bgp group PEERS import-policy [ ACCEPT-ALL ]
+set / network-instance default protocols bgp neighbor 10.0.2.1 peer-group PEERS
+set / network-instance default protocols bgp neighbor 10.0.2.1 peer-as 64500

@@ -1,0 +1,55 @@
+== bmp monitor ipv4 unicast post-policy added, BMP session reconnected
+Thu Dec  3 13:02:57 UTC 2026
+
+== raven routes --rib post-policy (leak, hijack and rov on)
+PREFIX                    ROUTER  PEER      RIB              ORIGIN   ROV       ASPA     POSTURE       VRP                           ASPA PROCEDURE  PROCEDURE SOURCE  FAILING HOP
+192.0.2.0/26              border  10.0.1.2  adj-rib-in-post  AS64510  Valid     Valid    secured       192.0.2.0/26-26 AS64510       downstream      config-asn        -
+192.0.2.0/26              border  10.0.3.2  adj-rib-in-post  AS64510  Valid     Invalid  path-suspect  192.0.2.0/26-26 AS64510       upstream        config-asn        64504->64503
+192.0.2.64/26             border  10.0.1.2  adj-rib-in-post  AS64511  Valid     Unknown  origin-only   192.0.2.64/26-26 AS64511      downstream      config-asn        -
+192.0.2.64/26             border  10.0.3.2  adj-rib-in-post  AS64511  Valid     Invalid  path-suspect  192.0.2.64/26-26 AS64511      upstream        config-asn        64504->64503
+192.0.2.128/26            border  10.0.1.2  adj-rib-in-post  AS64510  NotFound  Valid    path-only     -                             downstream      config-asn        -
+192.0.2.128/26            border  10.0.3.2  adj-rib-in-post  AS64510  NotFound  Invalid  path-suspect  -                             upstream        config-asn        64504->64503
+192.0.2.192/26            border  10.0.1.2  adj-rib-in-post  AS65536  NotFound  Unknown  unverified    -                             downstream      config-asn        -
+192.0.2.192/26            border  10.0.3.2  adj-rib-in-post  AS65536  NotFound  Invalid  path-suspect  -                             upstream        config-asn        64504->64503
+198.51.100.64/26          border  10.0.1.2  adj-rib-in-post  AS65539  Valid     Unknown  origin-only   198.51.100.64/26-26 AS65539   downstream      config-asn        -
+198.51.100.64/26          border  10.0.3.2  adj-rib-in-post  AS65539  Valid     Invalid  path-suspect  198.51.100.64/26-26 AS65539   upstream        config-asn        64504->64503
+198.51.100.192/27         border  10.0.3.2  adj-rib-in-post  AS64503  Valid     Valid    secured       198.51.100.192/27-27 AS64503  upstream        config-asn        -
+198.51.100.224/27         border  10.0.2.2  adj-rib-in-post  AS64502  Valid     Valid    secured       198.51.100.224/27-27 AS64502  upstream        config-asn        -
+
+== raven_routes_total by RIB
+raven_routes_total{afi="ipv4",posture="origin-invalid",rib="adj-rib-in-post"} 0
+raven_routes_total{afi="ipv4",posture="origin-invalid",rib="adj-rib-in-pre"} 7
+raven_routes_total{afi="ipv4",posture="origin-invalid",rib="loc-rib"} 0
+raven_routes_total{afi="ipv4",posture="origin-only",rib="adj-rib-in-post"} 2
+raven_routes_total{afi="ipv4",posture="origin-only",rib="adj-rib-in-pre"} 2
+raven_routes_total{afi="ipv4",posture="origin-only",rib="loc-rib"} 1
+raven_routes_total{afi="ipv4",posture="path-only",rib="adj-rib-in-post"} 1
+raven_routes_total{afi="ipv4",posture="path-only",rib="adj-rib-in-pre"} 1
+raven_routes_total{afi="ipv4",posture="path-only",rib="loc-rib"} 0
+raven_routes_total{afi="ipv4",posture="path-suspect",rib="adj-rib-in-post"} 5
+raven_routes_total{afi="ipv4",posture="path-suspect",rib="adj-rib-in-pre"} 5
+raven_routes_total{afi="ipv4",posture="path-suspect",rib="loc-rib"} 5
+raven_routes_total{afi="ipv4",posture="secured",rib="adj-rib-in-post"} 3
+raven_routes_total{afi="ipv4",posture="secured",rib="adj-rib-in-pre"} 3
+raven_routes_total{afi="ipv4",posture="secured",rib="loc-rib"} 2
+raven_routes_total{afi="ipv4",posture="unverified",rib="adj-rib-in-post"} 1
+raven_routes_total{afi="ipv4",posture="unverified",rib="adj-rib-in-pre"} 1
+raven_routes_total{afi="ipv4",posture="unverified",rib="loc-rib"} 0
+raven_routes_total{afi="ipv6",posture="origin-invalid",rib="adj-rib-in-post"} 0
+raven_routes_total{afi="ipv6",posture="origin-invalid",rib="adj-rib-in-pre"} 0
+raven_routes_total{afi="ipv6",posture="origin-invalid",rib="loc-rib"} 0
+raven_routes_total{afi="ipv6",posture="origin-only",rib="adj-rib-in-post"} 0
+raven_routes_total{afi="ipv6",posture="origin-only",rib="adj-rib-in-pre"} 0
+raven_routes_total{afi="ipv6",posture="origin-only",rib="loc-rib"} 0
+raven_routes_total{afi="ipv6",posture="path-only",rib="adj-rib-in-post"} 0
+raven_routes_total{afi="ipv6",posture="path-only",rib="adj-rib-in-pre"} 0
+raven_routes_total{afi="ipv6",posture="path-only",rib="loc-rib"} 0
+raven_routes_total{afi="ipv6",posture="path-suspect",rib="adj-rib-in-post"} 0
+raven_routes_total{afi="ipv6",posture="path-suspect",rib="adj-rib-in-pre"} 0
+raven_routes_total{afi="ipv6",posture="path-suspect",rib="loc-rib"} 0
+raven_routes_total{afi="ipv6",posture="secured",rib="adj-rib-in-post"} 0
+raven_routes_total{afi="ipv6",posture="secured",rib="adj-rib-in-pre"} 0
+raven_routes_total{afi="ipv6",posture="secured",rib="loc-rib"} 0
+raven_routes_total{afi="ipv6",posture="unverified",rib="adj-rib-in-post"} 0
+raven_routes_total{afi="ipv6",posture="unverified",rib="adj-rib-in-pre"} 0
+raven_routes_total{afi="ipv6",posture="unverified",rib="loc-rib"} 0

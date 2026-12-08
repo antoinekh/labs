@@ -1,0 +1,127 @@
+listening on :9999
+--- alert 2026-12-03T12:32:08Z
+  Rule       best-path-origin-invalid
+  Prefix     198.51.100.0/26
+  Posture    origin-invalid
+  Origin AS  65538
+  RIB        loc-rib
+  Peer       0.0.0.0
+  Peer AS    64500
+  ROV        Invalid
+  ASPA       Unknown
+  raw        {"aspa_state": "Unknown", "cache_name": "", "id": "181443df-bed8-4896-96a1-37b096da5bcf", "new_posture": "origin-invalid", "old_posture": "", "origin_asn": 65538, "peer_addr": "0.0.0.0", "peer_asn": 64500, "peer_distinguisher": "", "prefix": "198.51.100.0/26", "protected_asns": [65537], "rib": "loc-rib", "router_id": "172.31.94.21", "rov_state": "Invalid", "rule_name": "best-path-origin-invalid", "source": "bmp", "timestamp": "2026-12-03T12:32:07.283455Z", "type": "new_route"}
+--- alert 2026-12-03T12:32:08Z
+  Rule       best-path-origin-invalid
+  Prefix     198.51.100.128/26
+  Posture    origin-invalid
+  Origin AS  65540
+  RIB        loc-rib
+  Peer       0.0.0.0
+  Peer AS    64500
+  ROV        Invalid
+  ASPA       Unknown
+  raw        {"aspa_state": "Unknown", "cache_name": "", "id": "159121a1-ffd7-4520-91ec-672605622121", "new_posture": "origin-invalid", "old_posture": "", "origin_asn": 65540, "peer_addr": "0.0.0.0", "peer_asn": 64500, "peer_distinguisher": "", "prefix": "198.51.100.128/26", "protected_asns": [0], "rib": "loc-rib", "router_id": "172.31.94.21", "rov_state": "Invalid", "rule_name": "best-path-origin-invalid", "source": "bmp", "timestamp": "2026-12-03T12:32:07.283455Z", "type": "new_route"}
+--- alert 2026-12-03T12:32:08Z
+  Rule       best-path-origin-invalid
+  Prefix     198.51.100.64/27
+  Posture    origin-invalid
+  Origin AS  65539
+  RIB        loc-rib
+  Peer       0.0.0.0
+  Peer AS    64500
+  ROV        Invalid
+  ASPA       Unknown
+  raw        {"aspa_state": "Unknown", "cache_name": "", "id": "990374f9-5417-46f8-a415-75abab880923", "new_posture": "origin-invalid", "old_posture": "", "origin_asn": 65539, "peer_addr": "0.0.0.0", "peer_asn": 64500, "peer_distinguisher": "", "prefix": "198.51.100.64/27", "protected_asns": [65539], "rib": "loc-rib", "router_id": "172.31.94.21", "rov_state": "Invalid", "rule_name": "best-path-origin-invalid", "source": "bmp", "timestamp": "2026-12-03T12:32:07.283456Z", "type": "new_route"}
+--- alert 2026-12-03T12:35:18Z
+  Rule       best-path-leak
+  Prefix     192.0.2.64/26
+  Posture    path-suspect
+  Was        origin-only
+  Origin AS  64511
+  RIB        loc-rib
+  Peer       0.0.0.0
+  Peer AS    64500
+  ROV        Valid
+  ASPA       Invalid
+  raw        {"aspa_state": "Invalid", "cache_name": "", "id": "9874ecc0-7318-490f-9cea-dc42b99c908c", "new_posture": "path-suspect", "old_posture": "origin-only", "origin_asn": 64511, "peer_addr": "0.0.0.0", "peer_asn": 64500, "peer_distinguisher": "", "prefix": "192.0.2.64/26", "protected_asns": [64511], "rib": "loc-rib", "router_id": "172.31.94.21", "rov_state": "Valid", "rule_name": "best-path-leak", "source": "bmp", "timestamp": "2026-12-03T12:35:18.283455Z", "type": "posture_change"}
+--- alert 2026-12-03T12:35:18Z
+  Rule       best-path-leak
+  Prefix     192.0.2.128/26
+  Posture    path-suspect
+  Was        path-only
+  Origin AS  64510
+  RIB        loc-rib
+  Peer       0.0.0.0
+  Peer AS    64500
+  ROV        NotFound
+  ASPA       Invalid
+  raw        {"aspa_state": "Invalid", "cache_name": "", "id": "7daddc6d-647f-4cf2-bacf-c5ca742bc96e", "new_posture": "path-suspect", "old_posture": "path-only", "origin_asn": 64510, "peer_addr": "0.0.0.0", "peer_asn": 64500, "peer_distinguisher": "", "prefix": "192.0.2.128/26", "rib": "loc-rib", "router_id": "172.31.94.21", "rov_state": "NotFound", "rule_name": "best-path-leak", "source": "bmp", "timestamp": "2026-12-03T12:35:18.283455Z", "type": "posture_change"}
+--- alert 2026-12-03T12:35:18Z
+  Rule       best-path-leak
+  Prefix     198.51.100.64/26
+  Posture    path-suspect
+  Was        origin-only
+  Origin AS  65539
+  RIB        loc-rib
+  Peer       0.0.0.0
+  Peer AS    64500
+  ROV        Valid
+  ASPA       Invalid
+  raw        {"aspa_state": "Invalid", "cache_name": "", "id": "bdbd1b15-8138-4bb4-ba59-5727ab80c288", "new_posture": "path-suspect", "old_posture": "origin-only", "origin_asn": 65539, "peer_addr": "0.0.0.0", "peer_asn": 64500, "peer_distinguisher": "", "prefix": "198.51.100.64/26", "protected_asns": [65539], "rib": "loc-rib", "router_id": "172.31.94.21", "rov_state": "Valid", "rule_name": "best-path-leak", "source": "bmp", "timestamp": "2026-12-03T12:35:18.283455Z", "type": "posture_change"}
+--- alert 2026-12-03T12:35:18Z
+  Rule       best-path-leak
+  Prefix     192.0.2.0/26
+  Posture    path-suspect
+  Was        secured
+  Origin AS  64510
+  RIB        loc-rib
+  Peer       0.0.0.0
+  Peer AS    64500
+  ROV        Valid
+  ASPA       Invalid
+  raw        {"aspa_state": "Invalid", "cache_name": "", "id": "dc6f960a-0084-45b0-bfa2-e3b911f485dc", "new_posture": "path-suspect", "old_posture": "secured", "origin_asn": 64510, "peer_addr": "0.0.0.0", "peer_asn": 64500, "peer_distinguisher": "", "prefix": "192.0.2.0/26", "protected_asns": [64510], "rib": "loc-rib", "router_id": "172.31.94.21", "rov_state": "Valid", "rule_name": "best-path-leak", "source": "bmp", "timestamp": "2026-12-03T12:35:18.283455Z", "type": "posture_change"}
+--- alert 2026-12-03T12:35:18Z
+  Rule       best-path-leak
+  Prefix     192.0.2.192/26
+  Posture    path-suspect
+  Was        unverified
+  Origin AS  65536
+  RIB        loc-rib
+  Peer       0.0.0.0
+  Peer AS    64500
+  ROV        NotFound
+  ASPA       Invalid
+  raw        {"aspa_state": "Invalid", "cache_name": "", "id": "44e06488-d4dd-4d96-98dc-969ff180b7c2", "new_posture": "path-suspect", "old_posture": "unverified", "origin_asn": 65536, "peer_addr": "0.0.0.0", "peer_asn": 64500, "peer_distinguisher": "", "prefix": "192.0.2.192/26", "rib": "loc-rib", "router_id": "172.31.94.21", "rov_state": "NotFound", "rule_name": "best-path-leak", "source": "bmp", "timestamp": "2026-12-03T12:35:18.283455Z", "type": "posture_change"}
+--- alert 2026-12-03T12:38:22Z
+  Rule       my-prefix-hijacked
+  Prefix     203.0.113.128/25
+  Posture    origin-invalid
+  Origin AS  64502
+  RIB        adj-rib-in-pre
+  Peer       10.0.2.2
+  Peer AS    64502
+  ROV        Invalid
+  ASPA       Valid
+  raw        {"aspa_state": "Valid", "cache_name": "", "id": "eebb8f58-d363-4475-a1ed-5dde798c397a", "new_posture": "origin-invalid", "old_posture": "", "origin_asn": 64502, "peer_addr": "10.0.2.2", "peer_asn": 64502, "peer_distinguisher": "", "prefix": "203.0.113.128/25", "protected_asns": [64500], "rib": "adj-rib-in-pre", "router_id": "172.31.94.21", "rov_state": "Invalid", "rule_name": "my-prefix-hijacked", "source": "bmp", "timestamp": "2026-12-03T12:38:22.283455Z", "type": "new_route"}
+--- alert 2026-12-03T12:38:22Z
+  Rule       best-path-origin-invalid
+  Prefix     203.0.113.128/25
+  Posture    origin-invalid
+  Origin AS  64502
+  RIB        loc-rib
+  Peer       0.0.0.0
+  Peer AS    64500
+  ROV        Invalid
+  ASPA       Valid
+  raw        {"aspa_state": "Valid", "cache_name": "", "id": "5de7febb-d2c9-4434-9b86-9d7e40a33dbe", "new_posture": "origin-invalid", "old_posture": "", "origin_asn": 64502, "peer_addr": "0.0.0.0", "peer_asn": 64500, "peer_distinguisher": "", "prefix": "203.0.113.128/25", "protected_asns": [64500], "rib": "loc-rib", "router_id": "172.31.94.21", "rov_state": "Invalid", "rule_name": "best-path-origin-invalid", "source": "bmp", "timestamp": "2026-12-03T12:38:22.283456Z", "type": "new_route"}
+--- alert 2026-12-03T12:38:22Z
+  Rule       my-prefix-hijacked
+  Prefix     203.0.113.128/25
+  Posture    origin-invalid
+  Origin AS  64502
+  RIB        loc-rib
+  Peer       0.0.0.0
+  Peer AS    64500
+  ROV        Invalid
+  ASPA       Valid
+  raw        {"aspa_state": "Valid", "cache_name": "", "id": "5de7febb-d2c9-4434-9b86-9d7e40a33dbe", "new_posture": "origin-invalid", "old_posture": "", "origin_asn": 64502, "peer_addr": "0.0.0.0", "peer_asn": 64500, "peer_distinguisher": "", "prefix": "203.0.113.128/25", "protected_asns": [64500], "rib": "loc-rib", "router_id": "172.31.94.21", "rov_state": "Invalid", "rule_name": "my-prefix-hijacked", "source": "bmp", "timestamp": "2026-12-03T12:38:22.283456Z", "type": "new_route"}

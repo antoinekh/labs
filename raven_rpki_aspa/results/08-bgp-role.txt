@@ -1,0 +1,39 @@
+== BGP Role (RFC 9234): internet: neighbor 10.0.5.1 local-role provider; border: neighbor 10.0.3.2 local-role provider; sessions reset
+Thu Dec  3 13:05:34 UTC 2026
+
+== border: show bgp neighbors 10.0.3.2 (role)
+  Local Role: provider
+  Remote Role: undefined
+    Role: advertised
+
+== customer (SR Linux, no role support): 192.0.2.0/26 from AS64504 carries OTC as an unknown transitive attribute
+    Path              :  i [64500, 64501, 64504, 64510]
+    Unknown Attr      : 354optionaltransitive
+    Path              :  i [64504, 64510]
+    Unknown Attr      : 354optionaltransitive
+Path            :  i [64503, 64504, 64510]
+Unknown Attr    : 354optionaltransitivepartial
+
+== border: show bgp ipv4 unicast 192.0.2.0/26
+BGP routing table entry for 192.0.2.0/26, version 25
+Paths: (1 available, best #1, table default)
+  Advertised to peers:
+  10.0.3.2
+  64501 64504 64510
+    10.0.1.2 from 10.0.1.2 (10.255.0.2)
+      Origin IGP, localpref 100, valid, external, best (First path received), rpki validation-state: valid
+      Last update: Thu Dec  3 12:41:26 2026
+
+== raven routes --rib pre-policy --posture path-suspect
+PREFIX                    ROUTER  PEER      RIB             ORIGIN   ROV       ASPA     POSTURE       VRP                          ASPA PROCEDURE  PROCEDURE SOURCE  FAILING HOP
+192.0.2.0/26              border  10.0.3.2  adj-rib-in-pre  AS64510  Valid     Invalid  path-suspect  192.0.2.0/26-26 AS64510      upstream        config-asn        64504->64503
+192.0.2.64/26             border  10.0.3.2  adj-rib-in-pre  AS64511  Valid     Invalid  path-suspect  192.0.2.64/26-26 AS64511     upstream        config-asn        64504->64503
+192.0.2.128/26            border  10.0.3.2  adj-rib-in-pre  AS64510  NotFound  Invalid  path-suspect  -                            upstream        config-asn        64504->64503
+192.0.2.192/26            border  10.0.3.2  adj-rib-in-pre  AS65536  NotFound  Invalid  path-suspect  -                            upstream        config-asn        64504->64503
+198.51.100.64/26          border  10.0.3.2  adj-rib-in-pre  AS65539  Valid     Invalid  path-suspect  198.51.100.64/26-26 AS65539  upstream        config-asn        64504->64503
+
+== raven routes --rib post-policy --posture path-suspect
+PREFIX                    ROUTER  PEER  RIB  ORIGIN  ROV  ASPA  POSTURE  VRP  ASPA PROCEDURE  PROCEDURE SOURCE  FAILING HOP
+
+== raven routes --rib loc-rib --posture path-suspect
+PREFIX                    ROUTER  PEER  RIB  ORIGIN  ROV  ASPA  POSTURE  VRP  ASPA PROCEDURE  PROCEDURE SOURCE  FAILING HOP

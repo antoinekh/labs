@@ -1,0 +1,108 @@
+# Our AS64500 (border, FRR) sends its pre-policy Adj-RIB-In and its Loc-RIB
+# to RAVEN over BMP. The external networks run SR Linux, which has no BMP and
+# no RPKI client, so only the FRR border talks to RAVEN and the RTR cache.
+name: raven-rpki-aspa
+
+mgmt:
+  network: raven-rpki-aspa
+  ipv4-subnet: 172.31.94.0/24
+  ipv6-subnet: 3fff:172:31:94::/64
+
+topology:
+  nodes:
+    raven:
+      kind: linux
+      image: ghcr.io/nokia-steward/bgp-routing-security-monitor:0.5.0
+      mgmt-ipv4: 172.31.94.10
+      binds:
+        - raven/raven.yaml:/etc/raven/raven.yaml:ro
+      cmd: serve --config /etc/raven/raven.yaml
+
+    rtr:
+      kind: linux
+      image: nlnetlabs/rtrtr:v0.3.3
+      mgmt-ipv4: 172.31.94.11
+      binds:
+        - rpki:/data:ro
+      # The lab RPKI data are a local JSON file, served over RTR. Routinator
+      # 0.15.1 and StayRTR 0.6.4 cannot serve local ASPA records.
+      cmd: -c /data/rtrtr.conf
+
+    prometheus:
+      kind: linux
+      image: prom/prometheus:v3.11.3
+      mgmt-ipv4: 172.31.94.12
+      binds:
+        - monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      cmd: --config.file=/etc/prometheus/prometheus.yml --storage.tsdb.retention.time=7d
+
+    webhook:
+      kind: linux
+      image: python:3.13-alpine
+      mgmt-ipv4: 172.31.94.13
+      binds:
+        - webhook/webhook_listener.py:/webhook_listener.py:ro
+      cmd: python3 -u /webhook_listener.py
+
+    grafana:
+      kind: linux
+      image: grafana/grafana:12.4.13
+      mgmt-ipv4: 172.31.94.14
+      env:
+        GF_AUTH_ANONYMOUS_ENABLED: "true"
+        GF_AUTH_ANONYMOUS_ORG_ROLE: "Admin"
+        GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      binds:
+        - monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+        - monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+
+    exporter:
+      kind: linux
+      image: python:3.13-alpine
+      mgmt-ipv4: 172.31.94.15
+      binds:
+        - exporter/exporter.py:/exporter.py:ro
+      cmd: python3 -u /exporter.py
+
+    border:
+      kind: linux
+      image: quay.io/frrouting/frr:10.7.1
+      mgmt-ipv4: 172.31.94.21
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/border/frr.conf:/etc/frr/frr.conf
+
+    internet:
+      kind: linux
+      image: quay.io/frrouting/frr:10.7.1
+      mgmt-ipv4: 172.31.94.41
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/internet/frr.conf:/etc/frr/frr.conf
+
+    transit:
+      kind: nokia_srlinux
+      image: ghcr.io/nokia/srlinux:26.3.2
+      mgmt-ipv4: 172.31.94.31
+      startup-config: configs/transit.cli
+
+    peer:
+      kind: nokia_srlinux
+      image: ghcr.io/nokia/srlinux:26.3.2
+      mgmt-ipv4: 172.31.94.32
+      startup-config: configs/peer.cli
+
+    customer:
+      kind: nokia_srlinux
+      image: ghcr.io/nokia/srlinux:26.3.2
+      mgmt-ipv4: 172.31.94.33
+      startup-config: configs/customer.cli
+
+  links:
+    - endpoints: ["border:eth1", "transit:e1-1"]
+    - endpoints: ["border:eth2", "peer:e1-1"]
+    - endpoints: ["border:eth3", "customer:e1-1"]
+    - endpoints: ["transit:e1-2", "internet:eth1"]
+    - endpoints: ["customer:e1-2", "internet:eth2"]

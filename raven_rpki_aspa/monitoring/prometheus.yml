@@ -1,0 +1,10 @@
+global:
+  scrape_interval: 10s
+
+scrape_configs:
+  - job_name: raven
+    static_configs:
+      - targets: ["172.31.94.10:9595"]
+  - job_name: raven-flagged
+    static_configs:
+      - targets: ["172.31.94.15:9101"]

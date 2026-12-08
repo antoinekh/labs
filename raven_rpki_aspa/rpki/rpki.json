@@ -1,0 +1,19 @@
+{
+  "roas": [
+    {"prefix": "203.0.113.0/24",    "maxLength": 24, "asn": "AS64500"},
+    {"prefix": "192.0.2.0/26",      "maxLength": 26, "asn": "AS64510"},
+    {"prefix": "192.0.2.64/26",     "maxLength": 26, "asn": "AS64511"},
+    {"prefix": "198.51.100.0/26",   "maxLength": 26, "asn": "AS65537"},
+    {"prefix": "198.51.100.64/26",  "maxLength": 26, "asn": "AS65539"},
+    {"prefix": "198.51.100.128/26", "maxLength": 26, "asn": "AS0"},
+    {"prefix": "198.51.100.192/27", "maxLength": 27, "asn": "AS64503"},
+    {"prefix": "198.51.100.224/27", "maxLength": 27, "asn": "AS64502"}
+  ],
+  "aspas": [
+    {"customer": "AS64500", "providers": ["AS64501"]},
+    {"customer": "AS64502", "providers": ["AS64501"]},
+    {"customer": "AS64503", "providers": ["AS64500", "AS64504"]},
+    {"customer": "AS64504", "providers": ["AS64501"]},
+    {"customer": "AS64510", "providers": ["AS64504"]}
+  ]
+}

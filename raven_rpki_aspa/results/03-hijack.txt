@@ -1,0 +1,53 @@
+
+== hijack on
+All changes have been committed. Leaving candidate mode.
+Thu Dec  3 12:38:40 UTC 2026
+
+== raven routes --prefix 203.0.113.0/24 --match longer
+PREFIX                    ROUTER  PEER      RIB             ORIGIN   ROV      ASPA     POSTURE         VRP                        ASPA PROCEDURE  PROCEDURE SOURCE  FAILING HOP
+203.0.113.0/24            border  -         loc-rib         AS64500  Valid    Unknown  origin-only     203.0.113.0/24-24 AS64500  upstream        default           -
+203.0.113.128/25          border  -         loc-rib         AS64502  Invalid  Valid    origin-invalid  203.0.113.0/24-24 AS64500  upstream        config-asn        -
+203.0.113.128/25          border  10.0.2.2  adj-rib-in-pre  AS64502  Invalid  Valid    origin-invalid  203.0.113.0/24-24 AS64500  upstream        config-asn        -
+PREFIX                    PEER      ORIGIN   ROV      POSTURE         REASON
+203.0.113.128/25          10.0.2.2  AS64502  Invalid  origin-invalid  origin AS64502 not authorized by any covering VRP; nearest VRP 203.0.113.0/24 AS64500 maxLength /24
+203.0.113.128/25          0.0.0.0   AS64502  Invalid  origin-invalid  origin AS64502 not authorized by any covering VRP; nearest VRP 203.0.113.0/24 AS64500 maxLength /24
+[
+  {
+    "prefix": "203.0.113.128/25",
+    "router": "172.31.94.21",
+    "router_name": "border",
+    "peer_type": "loc-rib",
+    "peer": "0.0.0.0",
+    "peer_asn": 64500,
+    "rib": "loc-rib",
+    "origin_asn": 64502,
+    "as_path": [
+      64502
+    ],
+    "next_hop": "10.0.2.2",
+    "rov": "Invalid",
+    "rov_reason": "origin AS64502 not authorized by any covering VRP; nearest VRP 203.0.113.0/24 AS64500 maxLength /24",
+    "rov_reason_code": "invalid_origin",
+    "rov_vrps": {
+      "matched": [],
+      "unmatched_as": [
+        {
+          "prefix": "203.0.113.0/24",
+          "asn": 64500,
+          "max_length": 24
+        }
+      ],
+      "unmatched_length": []
+    },
+    "rov_deciding_vrp": {
+      "prefix": "203.0.113.0/24",
+      "asn": 64500,
+      "max_length": 24
+    },
+    "aspa": "Valid",
+    "aspa_procedure": "upstream",
+    "aspa_procedure_source": "config-asn",
+    "posture": "origin-invalid",
+    "timestamp": "2026-12-03T12:38:22Z"
+  }
+]

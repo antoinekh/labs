@@ -1,0 +1,92 @@
+
+== leak on
+All changes have been committed. Leaving candidate mode.
+Thu Dec  3 12:35:38 UTC 2026
+
+== raven status
+RAVEN v0.5.0  uptime 4m54s
+
+Route Table: 29 routes in the default view (adj-rib-in-pre + loc-rib)
+  secured              5
+  path-only            1
+  origin-only          3
+  unverified           1
+  path-suspect         10
+  origin-invalid       9
+By RIB:
+  adj-rib-in-pre       18
+  loc-rib              11
+
+RPKI: 8 VRPs (serial 0)
+
+BMP Peers: 4
+  ROUTER  PEER      TYPE     ASN    STATE  ROUTES
+  border  loc-rib   loc-rib  64500  up     11
+  border  10.0.3.2  global   64503  up     9
+  border  10.0.2.2  global   64502  up     1
+  border  10.0.1.2  global   64501  up     8
+
+== raven routes --posture path-suspect
+PREFIX                    ROUTER  PEER      RIB             ORIGIN   ROV       ASPA     POSTURE       VRP                          ASPA PROCEDURE  PROCEDURE SOURCE  FAILING HOP
+192.0.2.0/26              border  -         loc-rib         AS64510  Valid     Invalid  path-suspect  192.0.2.0/26-26 AS64510      upstream        config-asn        64504->64503
+192.0.2.0/26              border  10.0.3.2  adj-rib-in-pre  AS64510  Valid     Invalid  path-suspect  192.0.2.0/26-26 AS64510      upstream        config-asn        64504->64503
+192.0.2.64/26             border  -         loc-rib         AS64511  Valid     Invalid  path-suspect  192.0.2.64/26-26 AS64511     upstream        config-asn        64504->64503
+192.0.2.64/26             border  10.0.3.2  adj-rib-in-pre  AS64511  Valid     Invalid  path-suspect  192.0.2.64/26-26 AS64511     upstream        config-asn        64504->64503
+192.0.2.128/26            border  -         loc-rib         AS64510  NotFound  Invalid  path-suspect  -                            upstream        config-asn        64504->64503
+192.0.2.128/26            border  10.0.3.2  adj-rib-in-pre  AS64510  NotFound  Invalid  path-suspect  -                            upstream        config-asn        64504->64503
+192.0.2.192/26            border  -         loc-rib         AS65536  NotFound  Invalid  path-suspect  -                            upstream        config-asn        64504->64503
+192.0.2.192/26            border  10.0.3.2  adj-rib-in-pre  AS65536  NotFound  Invalid  path-suspect  -                            upstream        config-asn        64504->64503
+198.51.100.64/26          border  -         loc-rib         AS65539  Valid     Invalid  path-suspect  198.51.100.64/26-26 AS65539  upstream        config-asn        64504->64503
+198.51.100.64/26          border  10.0.3.2  adj-rib-in-pre  AS65539  Valid     Invalid  path-suspect  198.51.100.64/26-26 AS65539  upstream        config-asn        64504->64503
+[
+  {
+    "prefix": "192.0.2.0/26",
+    "router": "172.31.94.21",
+    "router_name": "border",
+    "peer_type": "loc-rib",
+    "peer": "0.0.0.0",
+    "peer_asn": 64500,
+    "rib": "loc-rib",
+    "origin_asn": 64510,
+    "as_path": [
+      64503,
+      64504,
+      64510
+    ],
+    "next_hop": "10.0.3.2",
+    "rov": "Valid",
+    "rov_reason": "matches VRP {192.0.2.0/26, AS64510, /26}",
+    "rov_reason_code": "valid",
+    "rov_vrps": {
+      "matched": [
+        {
+          "prefix": "192.0.2.0/26",
+          "asn": 64510,
+          "max_length": 26
+        }
+      ],
+      "unmatched_as": [],
+      "unmatched_length": []
+    },
+    "rov_deciding_vrp": {
+      "prefix": "192.0.2.0/26",
+      "asn": 64510,
+      "max_length": 26
+    },
+    "aspa": "Invalid",
+    "aspa_procedure": "upstream",
+    "aspa_procedure_source": "config-asn",
+    "aspa_failing_hop": {
+      "customer_asn": 64504,
+      "provider_asn": 64503
+    },
+    "posture": "path-suspect",
+    "timestamp": "2026-12-03T12:35:18Z"
+  }
+]
+
+  ASPA RECORD — AS64504
+  ─────────────────────────────────
+  Provider set (1):
+    AS64501
+
