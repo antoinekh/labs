@@ -1,0 +1,29 @@
+bmp:
+  listen: "0.0.0.0:11019"
+
+# RAVEN ingests no route before its first RTR sync, so the lab has a cache.
+rtr:
+  rtr-version: auto
+  caches:
+    - address: "172.31.95.12:8282"
+      preference: 1
+      transport: tcp
+
+# No aspa-peers: auto shows which procedure RAVEN picks with only the BGP
+# Roles to go on.
+validation:
+  rov: true
+  aspa: true
+  aspa-default-procedure: auto
+
+outputs:
+  prometheus:
+    listen: "0.0.0.0:9595"
+    path: "/metrics"
+
+api:
+  listen: "0.0.0.0:11020"
+
+logging:
+  level: info
+  format: text

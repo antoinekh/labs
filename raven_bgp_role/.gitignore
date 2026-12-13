@@ -1,0 +1,4 @@
+# Containerlab runtime directory
+clab-*/
+# Raw BMP streams written by the capture node
+captures/*.bmp

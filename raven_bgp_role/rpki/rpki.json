@@ -1,0 +1,14 @@
+{
+  "roas": [
+    {"prefix": "192.0.2.0/24",      "maxLength": 24, "asn": "AS64500"},
+    {"prefix": "203.0.113.0/24",    "maxLength": 24, "asn": "AS64500"},
+    {"prefix": "198.51.100.0/26",   "maxLength": 26, "asn": "AS64501"},
+    {"prefix": "198.51.100.64/26",  "maxLength": 26, "asn": "AS64502"},
+    {"prefix": "198.51.100.128/26", "maxLength": 26, "asn": "AS64503"},
+    {"prefix": "198.51.100.192/26", "maxLength": 26, "asn": "AS64504"}
+  ],
+  "aspas": [
+    {"customer": "AS64500", "providers": ["AS64501"]},
+    {"customer": "AS64502", "providers": ["AS64500"]}
+  ]
+}

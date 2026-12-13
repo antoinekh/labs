@@ -1,0 +1,98 @@
+# Our AS64500 (edge, FRR) sends its Adj-RIB-In pre-policy and its Loc-RIB over BMP to
+# RAVEN, built from a local checkout, and to a capture node that writes the raw stream.
+# Every neighbor runs FRR, so both ends of a session can announce a BGP Role (RFC 9234).
+name: raven-bgp-role
+
+mgmt:
+  network: raven-bgp-role
+  ipv4-subnet: 172.31.95.0/24
+  ipv6-subnet: 3fff:172:31:95::/64
+
+topology:
+  defaults:
+    kind: linux
+  nodes:
+    # Each FRR node starts with its own kernel domain name: FRR sends it in the
+    # FQDN capability, and a container otherwise copies the host's.
+    raven:
+      image: raven:local
+      mgmt-ipv4: 172.31.95.10
+      binds:
+        - raven/raven.yaml:/etc/raven/raven.yaml:ro
+      cmd: serve --config /etc/raven/raven.yaml
+
+    rtr:
+      image: nlnetlabs/rtrtr:v0.3.3
+      mgmt-ipv4: 172.31.95.12
+      binds:
+        - rpki:/data:ro
+      cmd: -c /data/rtrtr.conf
+
+    capture:
+      image: python:3.13-alpine
+      mgmt-ipv4: 172.31.95.11
+      binds:
+        - capture:/capture:ro
+        - captures:/captures
+      cmd: python3 -u /capture/bmpcap.py
+
+    edge:
+      image: quay.io/frrouting/frr:10.7.1
+      mgmt-ipv4: 172.31.95.21
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/edge/frr.conf:/etc/frr/frr.conf
+      cmd: sh -c "echo lab.example > /proc/sys/kernel/domainname && exec /usr/lib/frr/docker-start"
+
+    provider:
+      image: quay.io/frrouting/frr:10.7.1
+      mgmt-ipv4: 172.31.95.31
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/provider/frr.conf:/etc/frr/frr.conf
+      cmd: sh -c "echo lab.example > /proc/sys/kernel/domainname && exec /usr/lib/frr/docker-start"
+
+    customer:
+      image: quay.io/frrouting/frr:10.7.1
+      mgmt-ipv4: 172.31.95.32
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/customer/frr.conf:/etc/frr/frr.conf
+      cmd: sh -c "echo lab.example > /proc/sys/kernel/domainname && exec /usr/lib/frr/docker-start"
+
+    peer:
+      image: quay.io/frrouting/frr:10.7.1
+      mgmt-ipv4: 172.31.95.33
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/peer/frr.conf:/etc/frr/frr.conf
+      cmd: sh -c "echo lab.example > /proc/sys/kernel/domainname && exec /usr/lib/frr/docker-start"
+
+    rs:
+      image: quay.io/frrouting/frr:10.7.1
+      mgmt-ipv4: 172.31.95.34
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/rs/frr.conf:/etc/frr/frr.conf
+      cmd: sh -c "echo lab.example > /proc/sys/kernel/domainname && exec /usr/lib/frr/docker-start"
+
+    core:
+      image: quay.io/frrouting/frr:10.7.1
+      mgmt-ipv4: 172.31.95.35
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/core/frr.conf:/etc/frr/frr.conf
+      cmd: sh -c "echo lab.example > /proc/sys/kernel/domainname && exec /usr/lib/frr/docker-start"
+
+  links:
+    - endpoints: ["edge:eth1", "provider:eth1"]
+    - endpoints: ["edge:eth2", "customer:eth1"]
+    - endpoints: ["edge:eth3", "peer:eth1"]
+    - endpoints: ["edge:eth4", "rs:eth1"]
+    - endpoints: ["edge:eth5", "core:eth1"]
