@@ -1,0 +1,36 @@
+
+== spine1 inbound policy from leaf3: unreachable next hop on
+BGP routing table entry for 10.0.0.13:2:[5]:[0]:[24]:[10.10.10.0]
+  Not advertised to any peer
+  Route [5]:[0]:[24]:[10.10.10.0] VNI 1000
+  Local, (Received from a RR-client)
+    192.0.2.99(leaf3) (inaccessible, import-check enabled) from leaf3(10.0.0.13) (10.0.0.13)
+      Origin incomplete, metric 0, localpref 100, invalid, internal
+      Extended Community: RT:65000:1000 ET:8 Rmac:02:00:00:00:01:13
+      Last update: Wed Dec 16 09:37:20 2026
+BGP routing table entry for 10.0.0.13:2:[5]:[0]:[24]:[10.20.20.0]
+  Not advertised to any peer
+  Route [5]:[0]:[24]:[10.20.20.0] VNI 1000
+  Local, (Received from a RR-client)
+   ┌─rib────────┬─nexthop───┬─routes─┐
+1. │ pre-policy │ 10.0.0.13 │      5 │
+   └────────────┴───────────┴────────┘
+
+== spine1 inbound policy from leaf3: unreachable next hop off
+BGP routing table entry for 10.0.0.13:2:[5]:[0]:[24]:[10.10.10.0]
+  Advertised to peers:
+  leaf1(10.0.0.11) leaf2(10.0.0.12) leaf3(10.0.0.13) relay(10.0.0.9)
+  Route [5]:[0]:[24]:[10.10.10.0] VNI 1000
+  Local, (Received from a RR-client)
+    10.0.0.13(leaf3) (metric 10) from leaf3(10.0.0.13) (10.0.0.13)
+      Origin incomplete, metric 0, localpref 100, valid, internal, bestpath-from-AS Local, best (First path received)
+      Extended Community: RT:65000:1000 ET:8 Rmac:02:00:00:00:01:13
+      Last update: Wed Dec 16 09:37:30 2026
+BGP routing table entry for 10.0.0.13:2:[5]:[0]:[24]:[10.20.20.0]
+  Advertised to peers:
+  leaf1(10.0.0.11) leaf2(10.0.0.12) leaf3(10.0.0.13) relay(10.0.0.9)
+   ┌─rib─────────┬─nexthop───┬─routes─┐
+1. │ loc-rib     │ 10.0.0.13 │      5 │
+2. │ post-policy │ 10.0.0.13 │      5 │
+3. │ pre-policy  │ 10.0.0.13 │      5 │
+   └─────────────┴───────────┴────────┘

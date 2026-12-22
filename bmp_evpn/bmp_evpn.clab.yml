@@ -1,0 +1,209 @@
+# An FRR EVPN-VXLAN fabric: two spines as route reflectors, three leaves, four hosts.
+# The spines send their EVPN pre-policy and post-policy Adj-RIB-In and their Loc-RIB
+# to GoBMP over BMP. GoBMP publishes them to Kafka, ClickHouse consumes Kafka, and Grafana reads ClickHouse.
+name: bmp-evpn
+
+mgmt:
+  network: bmp-evpn
+  ipv4-subnet: 172.31.96.0/24
+  ipv6-subnet: 3fff:172:31:96::/64
+
+topology:
+  defaults:
+    kind: linux
+
+  groups:
+    frr:
+      image: quay.io/frrouting/frr:10.7.1
+      # A container keeps the domain name of the host, and FRR sends it in the BGP FQDN
+      # capability, which BMP carries to the collector. The "domainname" command does not reach bgpd.
+      cmd: sh -c "sysctl -qw kernel.domainname=lab.example && exec /usr/lib/frr/docker-start"
+    host:
+      image: ghcr.io/srl-labs/network-multitool:latest
+
+  nodes:
+    kafka:
+      image: apache/kafka:4.4.0
+      mgmt-ipv4: 172.31.96.11
+      env:
+        KAFKA_NODE_ID: "1"
+        KAFKA_PROCESS_ROLES: broker,controller
+        KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+        KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://172.31.96.11:9092
+        KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+        KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+        KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+        KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+        KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
+        KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
+        KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: "0"
+      healthcheck:
+        test:
+          - CMD-SHELL
+          - /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1
+        start-period: 10
+        interval: 5
+        timeout: 10
+        retries: 30
+
+    gobmp:
+      image: bmp-evpn/gobmp:193201e
+      mgmt-ipv4: 172.31.96.10
+      # GoBMP creates its topics when it starts: it needs Kafka first.
+      stages:
+        create:
+          wait-for:
+            - node: kafka
+              stage: healthy
+      # GoBMP creates its topics with a 15-minute retention by default: keep a week for replays.
+      cmd: --source-port=5000 --kafka-server=172.31.96.11:9092 --kafka-topic-retention-time-ms=604800000 --v=1
+
+    clickhouse:
+      image: clickhouse/clickhouse-server:26.8.66.20
+      mgmt-ipv4: 172.31.96.13
+      stages:
+        create:
+          wait-for:
+            - node: kafka
+              stage: healthy
+      binds:
+        - clickhouse/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+        - clickhouse/grafana-user.xml:/etc/clickhouse-server/users.d/grafana.xml:ro
+
+    grafana:
+      image: grafana/grafana:12.4.13
+      mgmt-ipv4: 172.31.96.12
+      # A browser on Windows or macOS cannot reach the management network.
+      ports:
+        - 127.0.0.1:3300:3000
+      env:
+        GF_AUTH_ANONYMOUS_ENABLED: "true"
+        GF_AUTH_ANONYMOUS_ORG_ROLE: "Admin"
+        GF_AUTH_DISABLE_LOGIN_FORM: "true"
+        GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      binds:
+        - grafana/plugins/grafana-clickhouse-datasource:/var/lib/grafana/plugins/grafana-clickhouse-datasource:ro
+        - grafana/provisioning:/etc/grafana/provisioning:ro
+        - grafana/dashboards:/var/lib/grafana/dashboards:ro
+
+    spine1:
+      group: frr
+      mgmt-ipv4: 172.31.96.21
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/spine1/frr.conf:/etc/frr/frr.conf
+
+    spine2:
+      group: frr
+      mgmt-ipv4: 172.31.96.22
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/spine2/frr.conf:/etc/frr/frr.conf
+
+    leaf1:
+      group: frr
+      mgmt-ipv4: 172.31.96.31
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/leaf1/frr.conf:/etc/frr/frr.conf
+        - configs/leaf-setup.sh:/setup.sh:ro
+      exec:
+        - bash /setup.sh 10.0.0.11 bond1+eth3:10
+
+    leaf2:
+      group: frr
+      mgmt-ipv4: 172.31.96.32
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/leaf2/frr.conf:/etc/frr/frr.conf
+        - configs/leaf-setup.sh:/setup.sh:ro
+      exec:
+        - bash /setup.sh 10.0.0.12 bond1+eth3:10 eth4:10
+
+    leaf3:
+      group: frr
+      mgmt-ipv4: 172.31.96.33
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/leaf3/frr.conf:/etc/frr/frr.conf
+        - configs/leaf-setup.sh:/setup.sh:ro
+      exec:
+        - bash /setup.sh 10.0.0.13 eth3:10 eth4:20
+
+    # The relay plays the BMP station of routers that cannot export EVPN over BMP.
+    relay:
+      group: frr
+      mgmt-ipv4: 172.31.96.23
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/relay/frr.conf:/etc/frr/frr.conf
+
+    # VLAN 10 is 10.10.10.0/24 and 2001:db8:10::/64, VLAN 20 is 10.20.20.0/24 and
+    # 2001:db8:20::/64. Every leaf is the anycast gateway (.1, ::1) in VRF RED.
+    h1:
+      group: host
+      mgmt-ipv4: 172.31.96.41
+      exec:
+        - ip link add bond0 type bond mode 802.3ad lacp_rate fast
+        - ip link set eth1 down
+        - ip link set eth2 down
+        - ip link set eth1 master bond0
+        - ip link set eth2 master bond0
+        - ip link set bond0 address 02:00:00:00:00:11
+        - ip link set bond0 up
+        - ip addr add 10.10.10.11/24 dev bond0
+        - ip -6 addr add 2001:db8:10::11/64 dev bond0
+        - ip route replace default via 10.10.10.1
+        - ip -6 route replace default via 2001:db8:10::1
+
+    h2:
+      group: host
+      mgmt-ipv4: 172.31.96.42
+      exec:
+        - ip link set eth1 address 02:00:00:00:00:12
+        - ip addr add 10.10.10.12/24 dev eth1
+        - ip -6 addr add 2001:db8:10::12/64 dev eth1
+        - ip route replace default via 10.10.10.1
+        - ip -6 route replace default via 2001:db8:10::1
+
+    h3:
+      group: host
+      mgmt-ipv4: 172.31.96.43
+      exec:
+        - ip link set eth1 address 02:00:00:00:00:13
+        - ip addr add 10.20.20.13/24 dev eth1
+        - ip -6 addr add 2001:db8:20::13/64 dev eth1
+        - ip route replace default via 10.20.20.1
+        - ip -6 route replace default via 2001:db8:20::1
+
+    h4:
+      group: host
+      mgmt-ipv4: 172.31.96.44
+      exec:
+        - ip link set eth1 address 02:00:00:00:00:14
+        - ip addr add 10.10.10.14/24 dev eth1
+        - ip -6 addr add 2001:db8:10::14/64 dev eth1
+        - ip route replace default via 10.10.10.1
+        - ip -6 route replace default via 2001:db8:10::1
+
+  links:
+    - endpoints: ["spine1:eth1", "leaf1:eth1"]
+    - endpoints: ["spine1:eth2", "leaf2:eth1"]
+    - endpoints: ["spine1:eth3", "leaf3:eth1"]
+    - endpoints: ["spine2:eth1", "leaf1:eth2"]
+    - endpoints: ["spine2:eth2", "leaf2:eth2"]
+    - endpoints: ["spine2:eth3", "leaf3:eth2"]
+    - endpoints: ["spine1:eth4", "relay:eth1"]
+    - endpoints: ["spine2:eth4", "relay:eth2"]
+    # h1 is dual-homed with LACP: Ethernet Segment 1 on leaf1 and leaf2.
+    - endpoints: ["leaf1:eth3", "h1:eth1"]
+    - endpoints: ["leaf2:eth3", "h1:eth2"]
+    - endpoints: ["leaf2:eth4", "h4:eth1"]
+    - endpoints: ["leaf3:eth3", "h2:eth1"]
+    - endpoints: ["leaf3:eth4", "h3:eth1"]

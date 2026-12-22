@@ -1,0 +1,54 @@
+
+== leaf3 BGP sessions: shutdown
+   ┌────────────────received─┬─router─┬─peer_name─┬─action─┬─bmp_reason─┐
+1. │ 2026-12-16 09:32:24.539 │ spine2 │ leaf3     │ down   │          2 │
+2. │ 2026-12-16 09:32:24.666 │ spine1 │ leaf3     │ down   │          2 │
+3. │ 2026-12-16 09:32:29.489 │ spine1 │ leaf3     │ add    │       ᴺᵁᴸᴸ │
+4. │ 2026-12-16 09:32:33.831 │ spine2 │ leaf3     │ add    │       ᴺᵁᴸᴸ │
+5. │ 2026-12-16 09:35:55.235 │ spine1 │ leaf3     │ down   │          3 │
+6. │ 2026-12-16 09:35:55.235 │ spine2 │ leaf3     │ down   │          3 │
+   └─────────────────────────┴────────┴───────────┴────────┴────────────┘
+    ┌─router─┬─rib─────────┬─action─┬─count()─┐
+ 1. │ relay  │ loc-rib     │ add    │       2 │
+ 2. │ relay  │ loc-rib     │ del    │      17 │
+ 3. │ relay  │ post-policy │ add    │       4 │
+ 4. │ relay  │ post-policy │ del    │      34 │
+ 5. │ relay  │ pre-policy  │ add    │       4 │
+ 6. │ relay  │ pre-policy  │ del    │      34 │
+ 7. │ spine1 │ loc-rib     │ add    │       2 │
+ 8. │ spine1 │ loc-rib     │ del    │       1 │
+ 9. │ spine1 │ post-policy │ add    │       2 │
+10. │ spine1 │ post-policy │ del    │       1 │
+11. │ spine1 │ pre-policy  │ add    │       2 │
+12. │ spine1 │ pre-policy  │ del    │       1 │
+    └────────┴─────────────┴────────┴─────────┘
+   ┌─router─┬─rib─────┬─stale_routes─┐
+1. │ spine1 │ loc-rib │           16 │
+2. │ spine2 │ loc-rib │           16 │
+   └────────┴─────────┴──────────────┘
+
+== leaf3 BGP sessions: no shutdown
+   ┌────────────────received─┬─router─┬─peer_name─┬─action─┬─bmp_reason─┐
+1. │ 2026-12-16 09:32:24.539 │ spine2 │ leaf3     │ down   │          2 │
+2. │ 2026-12-16 09:32:24.666 │ spine1 │ leaf3     │ down   │          2 │
+3. │ 2026-12-16 09:32:29.489 │ spine1 │ leaf3     │ add    │       ᴺᵁᴸᴸ │
+4. │ 2026-12-16 09:32:33.831 │ spine2 │ leaf3     │ add    │       ᴺᵁᴸᴸ │
+5. │ 2026-12-16 09:35:55.235 │ spine1 │ leaf3     │ down   │          3 │
+6. │ 2026-12-16 09:35:55.235 │ spine2 │ leaf3     │ down   │          3 │
+7. │ 2026-12-16 09:36:05.013 │ spine1 │ leaf3     │ add    │       ᴺᵁᴸᴸ │
+8. │ 2026-12-16 09:36:05.014 │ spine2 │ leaf3     │ add    │       ᴺᵁᴸᴸ │
+   └─────────────────────────┴────────┴───────────┴────────┴────────────┘
+    ┌─router─┬─rib─────────┬─action─┬─count()─┐
+ 1. │ relay  │ loc-rib     │ add    │      17 │
+ 2. │ relay  │ loc-rib     │ del    │       1 │
+ 3. │ relay  │ post-policy │ add    │      34 │
+ 4. │ relay  │ post-policy │ del    │      34 │
+ 5. │ relay  │ pre-policy  │ add    │      66 │
+ 6. │ relay  │ pre-policy  │ del    │       2 │
+ 7. │ spine1 │ loc-rib     │ add    │      17 │
+ 8. │ spine1 │ loc-rib     │ del    │       1 │
+ 9. │ spine1 │ post-policy │ add    │      17 │
+10. │ spine1 │ post-policy │ del    │       1 │
+11. │ spine1 │ pre-policy  │ add    │      17 │
+12. │ spine1 │ pre-policy  │ del    │       1 │
+    └────────┴─────────────┴────────┴─────────┘

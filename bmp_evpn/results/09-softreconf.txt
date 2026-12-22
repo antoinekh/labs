@@ -1,0 +1,23 @@
+
+== spine2: no soft-reconfiguration inbound, then a clear of the sessions
+   ┌─rib─────────┬─action─┬─count()─┐
+1. │ loc-rib     │ add    │      41 │
+2. │ post-policy │ add    │      41 │
+3. │ pre-policy  │ del    │      41 │
+   └─────────────┴────────┴─────────┘
+   ┌─rib─────────┬─routes─┐
+1. │ loc-rib     │     41 │
+2. │ post-policy │     41 │
+   └─────────────┴────────┘
+
+== spine2: soft-reconfiguration inbound, then a clear of the sessions
+   ┌─rib─────────┬─action─┬─count()─┐
+1. │ loc-rib     │ add    │      41 │
+2. │ post-policy │ add    │      41 │
+3. │ pre-policy  │ add    │      41 │
+   └─────────────┴────────┴─────────┘
+   ┌─rib─────────┬─routes─┐
+1. │ loc-rib     │     41 │
+2. │ post-policy │     41 │
+3. │ pre-policy  │     41 │
+   └─────────────┴────────┘

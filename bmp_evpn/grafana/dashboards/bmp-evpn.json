@@ -1,0 +1,1205 @@
+{
+  "uid": "bmp-evpn",
+  "title": "EVPN fabric seen through BMP",
+  "schemaVersion": 41,
+  "version": 1,
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "refresh": "10s",
+  "timezone": "browser",
+  "editable": true,
+  "templating": {
+    "list": [
+      {
+        "name": "router",
+        "label": "BMP router",
+        "type": "custom",
+        "query": "spine1,spine2,relay,simulation",
+        "current": {
+          "text": "spine1",
+          "value": "spine1"
+        },
+        "options": [
+          {
+            "text": "spine1",
+            "value": "spine1",
+            "selected": true
+          },
+          {
+            "text": "spine2",
+            "value": "spine2",
+            "selected": false
+          },
+          {
+            "text": "relay",
+            "value": "relay",
+            "selected": false
+          },
+          {
+            "text": "simulation",
+            "value": "simulation",
+            "selected": false
+          }
+        ]
+      },
+      {
+        "name": "ip",
+        "label": "IP address",
+        "type": "textbox",
+        "query": "10.10.10.11",
+        "current": {
+          "text": "10.10.10.11",
+          "value": "10.10.10.11"
+        }
+      },
+      {
+        "name": "anycast_gw_mac",
+        "label": "Anycast gateway MAC",
+        "type": "textbox",
+        "query": "00:00:5e:00:01:01",
+        "current": {
+          "text": "00:00:5e:00:01:01",
+          "value": "00:00:5e:00:01:01"
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "row",
+      "title": "Fabric now",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [],
+      "id": 1
+    },
+    {
+      "type": "stat",
+      "title": "Routes in the Loc-RIB, per route type",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "evpn-clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 11,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "evpn-clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "select countIf(route_type = 1) as \"1 Ethernet A-D\", countIf(route_type = 2) as \"2 MAC/IP\",\n  countIf(route_type = 3) as \"3 Inclusive Multicast\", countIf(route_type = 4) as \"4 Ethernet Segment\",\n  countIf(route_type = 5) as \"5 IP Prefix\"\nfrom evpn_rib where router = '${router}' and rib = 'loc-rib'",
+          "format": 1,
+          "queryType": "table"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "orientation": "vertical"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Fabric",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "evpn-clickhouse"
+      },
+      "gridPos": {
+        "x": 11,
+        "y": 1,
+        "w": 8,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "evpn-clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "select uniqExactIf(nexthop, route_type = 3) as \"VTEPs\", uniqExactIf((vni, mac), route_type = 2) as \"MAC addresses\",\n  uniqExactIf(esi, route_type = 4) as \"Ethernet Segments\", uniqExactIf((ip, ip_len), route_type = 5) as \"IP prefixes\"\nfrom evpn_rib where router = '${router}' and rib = 'loc-rib'",
+          "format": 1,
+          "queryType": "table"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "orientation": "vertical"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "purple"
+          }
+        },
+        "overrides": []
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "title": "BGP peers seen by BMP",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "evpn-clickhouse"
+      },
+      "gridPos": {
+        "x": 19,
+        "y": 1,
+        "w": 5,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "evpn-clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "select countIf(action = 'add') as \"up\", countIf(action = 'down') as \"down\"\nfrom peer_state where router = '${router}' and peer_type = 0",
+          "format": 1,
+          "queryType": "table"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "orientation": "vertical"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "down"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "id": 4
+    },
+    {
+      "type": "row",
+      "title": "Find a host",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [],
+      "id": 5
+    },
+    {
+      "type": "table",
+      "title": "Where is this IP address connected?",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "evpn-clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 7,
+        "w": 12,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "evpn-clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "select ip, mac, vlan, vni, vtep, if(esi = '00:00:00:00:00:00:00:00:00:00', '', esi) as esi, received as since\nfrom evpn_rib where router = '${router}' and rib = 'loc-rib' and route_type = 2 and ip = '${ip}' order by vtep",
+          "format": 1,
+          "queryType": "table"
+        }
+      ],
+      "id": 6
+    },
+    {
+      "type": "table",
+      "title": "Where was it? (history)",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "evpn-clickhouse"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 7,
+        "w": 12,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "evpn-clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "select received as time, action, vtep, mac, vlan, mac_mobility_seq\nfrom evpn_log where router = '${router}' and rib = 'loc-rib' and route_type = 2 and ip = '${ip}' and $__timeFilter(received)\norder by seq desc limit 100",
+          "format": 1,
+          "queryType": "table"
+        }
+      ],
+      "id": 7
+    },
+    {
+      "type": "row",
+      "title": "Top",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [],
+      "id": 8
+    },
+    {
+      "type": "bargauge",
+      "title": "VTEPs with the most MAC addresses",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "evpn-clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 8,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "evpn-clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "select vtep, uniqExact(vni, mac) as macs from evpn_rib where router = '${router}' and rib = 'loc-rib' and route_type = 2\ngroup by vtep order by macs desc limit 10",
+          "format": 1,
+          "queryType": "table"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "values": true,
+          "calcs": [],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "valueMode": "color",
+        "namePlacement": "left"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "continuous-BlPu"
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "id": 9
+    },
+    {
+      "type": "bargauge",
+      "title": "MAC addresses per VLAN",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "evpn-clickhouse"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 14,
+        "w": 8,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "evpn-clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "select vlan, uniqExact(mac) as macs from evpn_rib where router = '${router}' and rib = 'loc-rib' and route_type = 2\ngroup by vlan order by macs desc limit 10",
+          "format": 1,
+          "queryType": "table"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "values": true,
+          "calcs": [],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "valueMode": "color",
+        "namePlacement": "left"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "continuous-BlPu"
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "id": 10
+    },
+    {
+      "type": "bargauge",
+      "title": "VTEPs with the most route changes",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "evpn-clickhouse"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 14,
+        "w": 8,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "evpn-clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "select vtep, count() as changes from evpn_log where router = '${router}' and rib = 'loc-rib' and not is_eor and $__timeFilter(received)\ngroup by vtep order by changes desc limit 10",
+          "format": 1,
+          "queryType": "table"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "values": true,
+          "calcs": [],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "valueMode": "color",
+        "namePlacement": "left"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "continuous-BlPu"
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "id": 11
+    },
+    {
+      "type": "table",
+      "title": "Top 10 moved MAC addresses (MAC Mobility)",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "evpn-clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "evpn-clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "-- Each move raises the MAC Mobility sequence number (RFC 7432): a move is a new sequence number.\nselect vlan, mac, uniqExact(mac_mobility_seq) as moves, max(mac_mobility_seq) as last_seq,\n  argMax(vtep, seq) as \"now behind\", arrayStringConcat(arraySort(groupUniqArray(vtep)), ', ') as \"VTEPs seen\", max(mac_sticky) as sticky, max(received) as \"last move\"\nfrom evpn_log where router = '${router}' and rib = 'loc-rib' and route_type = 2 and action = 'add' and mac_mobility_seq is not null\n  and $__timeFilter(received)\ngroup by vlan, mac order by moves desc limit 10",
+          "format": 1,
+          "queryType": "table"
+        }
+      ],
+      "id": 12
+    },
+    {
+      "type": "table",
+      "title": "Top 10 flapping MAC addresses (route churn)",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "evpn-clickhouse"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 20,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "evpn-clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "-- MAC-only routes, so each MAC counts once and not once per IP address.\nselect vlan, mac, count() as updates, countIf(action = 'del') as withdraws, uniqExact(vtep) as vteps,\n  max(received) as \"last update\"\nfrom evpn_log where router = '${router}' and rib = 'loc-rib' and route_type = 2 and ip is null and $__timeFilter(received)\ngroup by vlan, mac order by updates desc limit 10",
+          "format": 1,
+          "queryType": "table"
+        }
+      ],
+      "id": 13
+    },
+    {
+      "type": "row",
+      "title": "Scale",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 27,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [],
+      "id": 14
+    },
+    {
+      "type": "timeseries",
+      "title": "MAC addresses behind each VTEP",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "evpn-clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 7,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "evpn-clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "select time, scope as metric, macs as value\nfrom scale where router = '${router}' and scope != 'fabric' and $__timeFilter(time) order by time",
+          "format": 0,
+          "queryType": "timeseries"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "stepAfter",
+            "fillOpacity": 0
+          },
+          "displayName": "${__field.labels.metric}"
+        },
+        "overrides": []
+      },
+      "id": 15
+    },
+    {
+      "type": "timeseries",
+      "title": "Fabric: what each leaf must hold",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "evpn-clickhouse"
+      },
+      "gridPos": {
+        "x": 7,
+        "y": 28,
+        "w": 7,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "evpn-clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "select time, macs as \"MAC addresses\", hosts as \"MAC+IP hosts\"\nfrom scale where router = '${router}' and scope = 'fabric' and $__timeFilter(time) order by time",
+          "format": 0,
+          "queryType": "timeseries"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "stepAfter",
+            "fillOpacity": 0
+          }
+        },
+        "overrides": []
+      },
+      "id": 16
+    },
+    {
+      "type": "table",
+      "title": "Scale now, per VTEP",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "evpn-clickhouse"
+      },
+      "gridPos": {
+        "x": 14,
+        "y": 28,
+        "w": 10,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "evpn-clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "select scope as vtep, macs as \"MACs\", hosts as \"MAC+IP hosts\", vnis as \"VNIs\", prefixes as \"prefixes\",\n  segments as \"ES\"\nfrom scale where router = '${router}' and time = (select max(time) from scale where router = '${router}')\norder by scope != 'fabric', scope",
+          "format": 1,
+          "queryType": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "minWidth": 60
+          }
+        },
+        "overrides": []
+      },
+      "id": 17
+    },
+    {
+      "type": "row",
+      "title": "Changes",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 37,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [],
+      "id": 18
+    },
+    {
+      "type": "timeseries",
+      "title": "Loc-RIB updates per route type",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "evpn-clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 38,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "evpn-clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "select toStartOfInterval(received, interval 10 second) as time, concat(multiIf(route_type = 1, '1 Ethernet A-D', route_type = 2, '2 MAC/IP', route_type = 3, '3 Inclusive Multicast',\n  route_type = 4, '4 Ethernet Segment', route_type = 5, '5 IP Prefix', toString(route_type)), ' ', action) as metric, count() as value\nfrom evpn_log where router = '${router}' and rib = 'loc-rib' and not is_eor and $__timeFilter(received)\ngroup by time, metric order by time",
+          "format": 0,
+          "queryType": "timeseries"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "stacking": {
+              "mode": "normal"
+            }
+          },
+          "displayName": "${__field.labels.metric}"
+        },
+        "overrides": []
+      },
+      "id": 19
+    },
+    {
+      "type": "table",
+      "title": "MAC moves (MAC Mobility sequence)",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "evpn-clickhouse"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 38,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "evpn-clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "select received as time, vlan, mac, ip, vtep, mac_mobility_seq, mac_sticky as sticky\nfrom evpn_log where router = '${router}' and rib = 'loc-rib' and route_type = 2 and action = 'add'\n  and mac_mobility_seq is not null and $__timeFilter(received)\norder by seq desc limit 200",
+          "format": 1,
+          "queryType": "table"
+        }
+      ],
+      "id": 20
+    },
+    {
+      "type": "row",
+      "title": "Layer 2",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 46,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [],
+      "id": 21
+    },
+    {
+      "type": "table",
+      "title": "MAC addresses behind more than one VTEP",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "evpn-clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 47,
+        "w": 12,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "evpn-clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "-- Multihomed MACs (non-zero ESI) and the anycast gateway MAC are expected on several VTEPs.\nselect vlan, mac, arrayStringConcat(arraySort(groupUniqArray(vtep)), ', ') as vteps, max(mac_mobility_seq) as last_seq\nfrom evpn_rib where router = '${router}' and rib = 'loc-rib' and route_type = 2 and esi = '00:00:00:00:00:00:00:00:00:00' and mac != '${anycast_gw_mac}'\ngroup by vlan, mac having uniqExact(nexthop) > 1 order by vlan, mac",
+          "format": 1,
+          "queryType": "table"
+        }
+      ],
+      "id": 22
+    },
+    {
+      "type": "table",
+      "title": "Ethernet Segments",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "evpn-clickhouse"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 47,
+        "w": 12,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "evpn-clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "select esi,\n  arrayStringConcat(arraySort(groupUniqArrayIf(vtep, route_type = 4)), ', ') as \"ES route (type 4)\",\n  arrayStringConcat(arraySort(groupUniqArrayIf(vtep, route_type = 1 and eth_tag = 4294967295)), ', ') as \"per-ES A-D (type 1)\",\n  arrayStringConcat(arraySort(groupUniqArrayIf(vtep, route_type = 1 and eth_tag != 4294967295)), ', ') as \"per-EVI A-D (type 1)\",\n  anyIf(arrayFirst(c -> startsWith(c, 'df-elect='), ext_communities), route_type = 4) as \"DF election\"\nfrom evpn_rib where router = '${router}' and rib = 'loc-rib' and route_type in (1, 4) group by esi order by esi",
+          "format": 1,
+          "queryType": "table"
+        }
+      ],
+      "id": 23
+    },
+    {
+      "type": "table",
+      "title": "Flood lists (type 3, ingress replication)",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "evpn-clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 53,
+        "w": 12,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "evpn-clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "select vlan, vni, uniqExact(nexthop) as vteps, arrayStringConcat(arraySort(groupUniqArray(vtep)), ', ') as members\nfrom evpn_rib where router = '${router}' and rib = 'loc-rib' and route_type = 3 group by vlan, vni order by vni",
+          "format": 1,
+          "queryType": "table"
+        }
+      ],
+      "id": 24
+    },
+    {
+      "type": "table",
+      "title": "MAC and IP per VTEP (type 2)",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "evpn-clickhouse"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 53,
+        "w": 12,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "evpn-clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "select vlan, vtep, uniqExact(mac) as macs, countIf(ip is not null and not startsWith(ip, 'fe80:')) as \"MAC+IP\",\n  countIf(esi != '00:00:00:00:00:00:00:00:00:00') as \"multihomed routes\"\nfrom evpn_rib where router = '${router}' and rib = 'loc-rib' and route_type = 2 group by vlan, vtep order by vlan, vtep",
+          "format": 1,
+          "queryType": "table"
+        }
+      ],
+      "id": 25
+    },
+    {
+      "type": "row",
+      "title": "Layer 3 and policy",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 58,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [],
+      "id": 26
+    },
+    {
+      "type": "table",
+      "title": "IP prefixes (type 5)",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "evpn-clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 59,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "evpn-clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "select concat(ip, '/', toString(ip_len)) as prefix, vlan as vrf, vni as l3vni, arrayStringConcat(arraySort(groupUniqArray(vtep)), ', ') as vteps,\n  arrayStringConcat(arraySort(groupUniqArray(router_mac)), ', ') as router_macs,\n  arrayStringConcat(arraySort(groupUniqArrayArray(route_targets)), ', ') as route_targets\nfrom evpn_rib where router = '${router}' and rib = 'loc-rib' and route_type = 5 group by prefix, vrf, l3vni order by prefix",
+          "format": 1,
+          "queryType": "table"
+        }
+      ],
+      "id": 27
+    },
+    {
+      "type": "table",
+      "title": "Received but not accepted (pre-policy minus post-policy)",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "evpn-clickhouse"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 59,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "evpn-clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "-- What the inbound policy dropped, or what FRR hides from post-policy (next hop not reachable).\nselect pre.peer_ip as peer, multiIf(pre.route_type = 1, '1 Ethernet A-D', pre.route_type = 2, '2 MAC/IP', pre.route_type = 3, '3 Inclusive Multicast',\n  pre.route_type = 4, '4 Ethernet Segment', pre.route_type = 5, '5 IP Prefix', toString(pre.route_type)) as \"type\", pre.rd as rd, pre.mac as mac,\n  pre.ip as ip, pre.ip_len as ip_len, pre.received as since\nfrom (select * from evpn_rib where router = '${router}' and rib = 'pre-policy') as pre\nleft anti join (select * from evpn_rib where router = '${router}' and rib = 'post-policy') as post\n  on post.peer_ip = pre.peer_ip and post.route_key = pre.route_key\norder by peer, rd",
+          "format": 1,
+          "queryType": "table"
+        }
+      ],
+      "id": 28
+    },
+    {
+      "type": "row",
+      "title": "BGP and BMP health",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 66,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [],
+      "id": 29
+    },
+    {
+      "type": "table",
+      "title": "BGP peers (BMP Peer Up and Peer Down)",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "evpn-clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 67,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "evpn-clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "-- Peer Down reasons (RFC 7854): 1 and 2 local, 3 and 4 remote, 5 BMP stopped for this peer.\nselect router, peer_name as peer, peer_ip as address, if(peer_type = 3, 'Loc-RIB', 'Adj-RIB-In') as view,\n  action as state, bmp_reason as reason, received as since\nfrom peer_state order by router, view, peer",
+          "format": 1,
+          "queryType": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "state"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "add": {
+                        "text": "up",
+                        "color": "green"
+                      },
+                      "down": {
+                        "text": "down",
+                        "color": "red"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "id": 30
+    },
+    {
+      "type": "table",
+      "title": "BMP statistics now, per peer",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "evpn-clickhouse"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 67,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "evpn-clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "-- FRR sends a Statistics Report per peer every ten seconds; the counters are cumulative.\nselect peer_name as peer, adj_rib_in as \"Adj-RIB-In\", loc_rib as \"Loc-RIB\", rejected,\n  cluster_list_loops as \"cluster loops\", originator_id_loops as \"originator loops\", as_path_loops as \"AS path loops\",\n  duplicate_withdraws as \"dup withdraws\", updates_as_withdraw as \"treat-as-withdraw\", received as updated\nfrom stats_now where router = '${router}' and peer_type = 0 order by peer",
+          "format": 1,
+          "queryType": "table"
+        }
+      ],
+      "id": 31
+    },
+    {
+      "type": "timeseries",
+      "title": "Adj-RIB-In size per peer (BMP statistic 7)",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "evpn-clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 75,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "evpn-clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "select received as time, peer_name as metric, adj_rib_in as value\nfrom stats_log where router = '${router}' and peer_type = 0 and $__timeFilter(received) order by time",
+          "format": 0,
+          "queryType": "timeseries"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "stepAfter",
+            "fillOpacity": 0
+          },
+          "displayName": "${__field.labels.metric}"
+        },
+        "overrides": []
+      },
+      "id": 32
+    },
+    {
+      "type": "timeseries",
+      "title": "Routes rejected by the inbound policy (BMP statistic 0)",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "evpn-clickhouse"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 75,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "evpn-clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "select received as time, peer_name as metric, rejected as value\nfrom stats_log where router = '${router}' and peer_type = 0 and $__timeFilter(received) order by time",
+          "format": 0,
+          "queryType": "timeseries"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "stepAfter",
+            "fillOpacity": 0
+          },
+          "displayName": "${__field.labels.metric}"
+        },
+        "overrides": []
+      },
+      "id": 33
+    },
+    {
+      "type": "table",
+      "title": "Peer Up and Peer Down events",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "evpn-clickhouse"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 75,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "evpn-clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "select received as time, router, peer_name as peer, if(action = 'add', 'up', action) as event, bmp_reason as reason\nfrom peer_log where $__timeFilter(received) and peer_type = 0 order by seq desc limit 100",
+          "format": 1,
+          "queryType": "table"
+        }
+      ],
+      "id": 34
+    },
+    {
+      "type": "row",
+      "title": "Event log",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 82,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [],
+      "id": 35
+    },
+    {
+      "type": "table",
+      "title": "Last EVPN events",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "evpn-clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 83,
+        "w": 24,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "evpn-clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "select received as time, rib, action, multiIf(route_type = 1, '1 Ethernet A-D', route_type = 2, '2 MAC/IP', route_type = 3, '3 Inclusive Multicast',\n  route_type = 4, '4 Ethernet Segment', route_type = 5, '5 IP Prefix', toString(route_type)) as \"type\", rd, vlan, esi, mac, ip, ip_len, vtep, peer_ip as peer,\n  mac_mobility_seq\nfrom evpn_log where router = '${router}' and not is_eor and $__timeFilter(received) order by seq desc limit 300",
+          "format": 1,
+          "queryType": "table"
+        }
+      ],
+      "id": 36
+    }
+  ]
+}

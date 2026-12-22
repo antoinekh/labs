@@ -1,0 +1,41 @@
+
+== leaf3 BGP sessions: shutdown
+   ┌────────────────received─┬─router─┬─peer_name─┬─action─┬─bmp_reason─┐
+1. │ 2026-12-16 09:30:30.624 │ spine1 │ leaf3     │ down   │          2 │
+2. │ 2026-12-16 09:30:32.560 │ spine2 │ leaf3     │ add    │       ᴺᵁᴸᴸ │
+3. │ 2026-12-16 09:30:34.957 │ spine1 │ leaf3     │ add    │       ᴺᵁᴸᴸ │
+4. │ 2026-12-16 09:31:52.739 │ spine1 │ leaf3     │ down   │          3 │
+5. │ 2026-12-16 09:31:52.739 │ spine2 │ leaf3     │ down   │          3 │
+   └─────────────────────────┴────────┴───────────┴────────┴────────────┘
+    ┌─router─┬─rib─────────┬─action─┬─count()─┐
+ 1. │ relay  │ loc-rib     │ add    │       2 │
+ 2. │ relay  │ loc-rib     │ del    │      14 │
+ 3. │ relay  │ post-policy │ add    │       4 │
+ 4. │ relay  │ post-policy │ del    │      28 │
+ 5. │ relay  │ pre-policy  │ add    │       4 │
+ 6. │ relay  │ pre-policy  │ del    │      28 │
+ 7. │ spine1 │ loc-rib     │ add    │       2 │
+ 8. │ spine1 │ loc-rib     │ del    │      14 │
+ 9. │ spine1 │ post-policy │ add    │       4 │
+10. │ spine1 │ pre-policy  │ add    │       4 │
+    └────────┴─────────────┴────────┴─────────┘
+
+== leaf3 BGP sessions: no shutdown
+   ┌────────────────received─┬─router─┬─peer_name─┬─action─┬─bmp_reason─┐
+1. │ 2026-12-16 09:30:30.624 │ spine1 │ leaf3     │ down   │          2 │
+2. │ 2026-12-16 09:30:32.560 │ spine2 │ leaf3     │ add    │       ᴺᵁᴸᴸ │
+3. │ 2026-12-16 09:30:34.957 │ spine1 │ leaf3     │ add    │       ᴺᵁᴸᴸ │
+4. │ 2026-12-16 09:31:52.739 │ spine1 │ leaf3     │ down   │          3 │
+5. │ 2026-12-16 09:31:52.739 │ spine2 │ leaf3     │ down   │          3 │
+6. │ 2026-12-16 09:32:02.372 │ spine1 │ leaf3     │ add    │       ᴺᵁᴸᴸ │
+7. │ 2026-12-16 09:32:02.372 │ spine2 │ leaf3     │ add    │       ᴺᵁᴸᴸ │
+   └─────────────────────────┴────────┴───────────┴────────┴────────────┘
+   ┌─router─┬─rib─────────┬─action─┬─count()─┐
+1. │ relay  │ loc-rib     │ add    │      14 │
+2. │ relay  │ post-policy │ add    │      28 │
+3. │ relay  │ post-policy │ del    │      28 │
+4. │ relay  │ pre-policy  │ add    │      56 │
+5. │ spine1 │ loc-rib     │ add    │      14 │
+6. │ spine1 │ post-policy │ add    │      14 │
+7. │ spine1 │ pre-policy  │ add    │      14 │
+   └────────┴─────────────┴────────┴─────────┘

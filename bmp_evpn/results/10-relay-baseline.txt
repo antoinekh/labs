@@ -1,0 +1,13 @@
+
+== Loc-RIB routes of spine1 that the relay does not have, and the reverse
+
+== Loc-RIB routes on both, with an attribute that differs
+   ┌─routes─┬─nexthop─┬─vni─┬─esi─┬─mac_mobility─┬─router_mac─┬─route_targets─┬─originator_id─┐
+1. │     46 │       0 │   0 │   0 │            0 │          0 │             0 │             0 │
+   └────────┴─────────┴─────┴─────┴──────────────┴────────────┴───────────────┴───────────────┘
+
+== BMP peers of the relay: the reflectors, not the leaves
+   ┌─router─┬─bgp_peers─┬─peers──────────────────────┐
+1. │ relay  │         2 │ spine1, spine2             │
+2. │ spine1 │         4 │ leaf1, leaf2, leaf3, relay │
+   └────────┴───────────┴────────────────────────────┘

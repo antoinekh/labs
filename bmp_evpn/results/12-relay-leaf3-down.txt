@@ -1,0 +1,36 @@
+
+== leaf3 BGP sessions: shutdown
+    ┌────────────────received─┬─router─┬─peer_name─┬─action─┬─bmp_reason─┐
+ 1. │ 2026-12-16 09:32:24.539 │ spine2 │ leaf3     │ down   │          2 │
+ 2. │ 2026-12-16 09:32:24.666 │ spine1 │ leaf3     │ down   │          2 │
+ 3. │ 2026-12-16 09:32:29.489 │ spine1 │ leaf3     │ add    │       ᴺᵁᴸᴸ │
+ 4. │ 2026-12-16 09:32:33.831 │ spine2 │ leaf3     │ add    │       ᴺᵁᴸᴸ │
+ 5. │ 2026-12-16 09:35:55.235 │ spine1 │ leaf3     │ down   │          3 │
+ 6. │ 2026-12-16 09:35:55.235 │ spine2 │ leaf3     │ down   │          3 │
+ 7. │ 2026-12-16 09:36:05.013 │ spine1 │ leaf3     │ add    │       ᴺᵁᴸᴸ │
+ 8. │ 2026-12-16 09:36:05.014 │ spine2 │ leaf3     │ add    │       ᴺᵁᴸᴸ │
+ 9. │ 2026-12-16 09:37:36.154 │ spine2 │ leaf3     │ down   │          2 │
+10. │ 2026-12-16 09:37:38.168 │ spine2 │ leaf3     │ add    │       ᴺᵁᴸᴸ │
+11. │ 2026-12-16 09:37:51.856 │ spine2 │ leaf3     │ down   │          2 │
+12. │ 2026-12-16 09:37:53.867 │ spine2 │ leaf3     │ add    │       ᴺᵁᴸᴸ │
+13. │ 2026-12-16 09:38:49.820 │ spine1 │ leaf3     │ down   │          3 │
+14. │ 2026-12-16 09:38:49.820 │ spine2 │ leaf3     │ down   │          3 │
+    └─────────────────────────┴────────┴───────────┴────────┴────────────┘
+    ┌─router─┬─rib─────────┬─action─┬─count()─┐
+ 1. │ relay  │ loc-rib     │ add    │       9 │
+ 2. │ relay  │ loc-rib     │ del    │      15 │
+ 3. │ relay  │ post-policy │ add    │       9 │
+ 4. │ relay  │ post-policy │ del    │      30 │
+ 5. │ relay  │ pre-policy  │ add    │       9 │
+ 6. │ relay  │ pre-policy  │ del    │      30 │
+ 7. │ spine1 │ loc-rib     │ add    │       1 │
+ 8. │ spine1 │ loc-rib     │ del    │       1 │
+ 9. │ spine1 │ post-policy │ add    │      23 │
+10. │ spine1 │ post-policy │ del    │       1 │
+11. │ spine1 │ pre-policy  │ add    │      23 │
+12. │ spine1 │ pre-policy  │ del    │       1 │
+    └────────┴─────────────┴────────┴─────────┘
+   ┌─router─┬─rib─────┬─routes_via_leaf3─┐
+1. │ spine1 │ loc-rib │               14 │
+2. │ spine2 │ loc-rib │               14 │
+   └────────┴─────────┴──────────────────┘

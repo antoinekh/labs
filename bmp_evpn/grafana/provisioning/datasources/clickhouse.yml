@@ -1,0 +1,16 @@
+apiVersion: 1
+
+datasources:
+  - name: EVPN ClickHouse
+    uid: evpn-clickhouse
+    type: grafana-clickhouse-datasource
+    access: proxy
+    isDefault: true
+    jsonData:
+      host: 172.31.96.13
+      port: 9000
+      protocol: native
+      username: grafana
+      defaultDatabase: bmp
+    secureJsonData:
+      password: grafana
