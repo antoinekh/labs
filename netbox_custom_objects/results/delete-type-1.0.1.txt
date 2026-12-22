@@ -1,0 +1,5 @@
+type 14 (delete_test_b): object 1 changed in branch puriawq1
+delete the type in main, branch open: HTTP 400 {"detail":"Custom Object Type Delete_test_b can't be deleted while these branches have changes that refer to it: delete-test-b. Merge or delete those branches first."}
+object 1 in main: in-main
+delete the branch: HTTP 204
+delete the type in main, branch deleted: HTTP 204

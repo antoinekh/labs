@@ -1,6 +1,6 @@
 # netbox_custom_objects
 
-NetBox 4.7.4 with the NetBox Labs plugins [Custom Objects](https://github.com/netboxlabs/netbox-custom-objects) 1.0.0 and [Branching](https://github.com/netboxlabs/netbox-branching) 1.2.3, and a `Firewall policy` custom object type. Lab of the blog post [NetBox Custom Objects 1.0: your own data model without a plugin, and what happens underneath](https://blog.antoinekh.dev/posts/netbox-custom-objects/).
+NetBox 4.7.4 with the NetBox Labs plugins [Custom Objects](https://github.com/netboxlabs/netbox-custom-objects) 1.0.1 and [Branching](https://github.com/netboxlabs/netbox-branching) 1.2.5, and a `Firewall policy` custom object type. Lab of the blog post [NetBox Custom Objects 1.0: your own data model without a plugin, and what happens underneath](https://blog.antoinekh.dev/posts/netbox-custom-objects/).
 
 No containerlab: the lab is [netbox-docker](https://github.com/netbox-community/netbox-docker) 5.1.1 with a small overlay, and scripts that talk to the NetBox REST API.
 
@@ -36,10 +36,12 @@ No containerlab: the lab is [netbox-docker](https://github.com/netbox-community/
 |-----------|---------|
 | NetBox | 4.7.4 (image `netboxcommunity/netbox:v4.7.4-5.1.1`) |
 | netbox-docker | 5.1.1 |
-| Custom Objects | 1.0.0 (`netboxlabs-netbox-custom-objects`) |
-| NetBox Branching | 1.2.3 (`netboxlabs-netbox-branching`) |
+| Custom Objects | 1.0.1 (`netboxlabs-netbox-custom-objects`) |
+| NetBox Branching | 1.2.5 (`netboxlabs-netbox-branching`) |
 | PostgreSQL | 18 |
 | Demo data | `netbox-demo-v4.7.sql` |
+
+The first tests ran on Custom Objects 1.0.0 and Branching 1.2.3. To get their results again, set these versions in `overlay/Dockerfile-Plugins` and run `./setup.sh --reset`.
 
 ### Create an API token
 
@@ -97,10 +99,11 @@ All scenarios read `NETBOX_URL` (default `http://localhost:8890`) and `NETBOX_TO
 | Script | What it shows | Result |
 |--------|---------------|--------|
 | `scenarios/constraints.sh` | Four invalid API writes and one SQL insert, all refused | `results/constraints.txt` |
-| `scenarios/filters.sh` | REST date lookups ignored by 1.0.0, the same filter in GraphQL | `results/filters.txt` |
-| `scenarios/branch_merge.py --suffix <x>` | A field added in a branch and set on an existing object loses its value at the merge | `results/branch-merge.txt` |
+| `scenarios/filters.sh` | REST date lookups (ignored by 1.0.0, applied by 1.0.1), the same filter in GraphQL | `results/filters.txt` (1.0.0), `results/filters-1.0.1.txt` |
+| `scenarios/branch_merge.py --suffix <x>` | A field added in a branch and set on an existing object: 1.0.0 loses the value at the merge, 1.0.1 keeps it | `results/branch-merge.txt` (1.0.0), `results/branch-merge-1.0.1.txt` |
+| `scenarios/delete_type.py --suffix <x>` | 1.0.1 refuses to delete a type in `main` while an open branch has changes to its objects | `results/delete-type-1.0.1.txt` |
 
-`branch_merge.py` creates its own type (`merge_test_<x>`) and branch (`merge-test-<x>`), so it never touches the firewall policies; use a new suffix for each run. `results/branch-merge-main-b34ee80.txt` is the same scenario with the plugin code of `main` at commit `b34ee80` (9 November 2026), installed by hand in the running containers.
+`branch_merge.py` creates its own type (`merge_test_<x>`) and branch (`merge-test-<x>`), so it never touches the firewall policies; use a new suffix for each run. The API has no option for the merge strategy: to test the squash strategy, add `--no-merge` and merge the branch in the UI. `results/branch-merge-main-b34ee80.txt` is the same scenario with the plugin code of `main` at commit `b34ee80` (9 November 2026), installed by hand in the running containers.
 
 The schema preview and apply outputs of the post are in `results/schema-*.yaml`. They were made against the type after the branch scenario (`schema/firewall_policy-after-branch.yaml`), which has the extra `audit_ticket` field:
 
@@ -110,7 +113,7 @@ curl -X POST http://localhost:8890/api/plugins/custom-objects/schema/preview/ \
   --data-binary @schema/firewall_policy-2.0.0.yaml
 ```
 
-The schema export has no API endpoint in 1.0.0; it runs in the NetBox shell:
+The schema export has no API endpoint; it runs in the NetBox shell:
 
 ```bash
 docker compose -p netbox-co --project-directory netbox-docker exec -T netbox /opt/netbox/netbox/manage.py nbshell <<'PY'

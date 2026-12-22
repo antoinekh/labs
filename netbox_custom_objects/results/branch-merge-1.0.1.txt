@@ -1,0 +1,11 @@
+# iterative strategy
+main: type 8 (merge_test_f), object 1
+branch o0ver2dv: field ticket added, object 1 ticket=CHG-1, new object 2 ticket=CHG-2
+after merge, object 1 (before-branch) in main: ticket='CHG-1'
+after merge, object 2 (in-branch) in main: ticket='CHG-2'
+
+# squash strategy
+main: type 11 (merge_test_h), object 1
+branch lpa6krhg: field ticket added, object 1 ticket=CHG-1, new object 2 ticket=CHG-2
+after squash merge, main: 1 before-branch CHG-1
+after squash merge, main: 2 in-branch CHG-2

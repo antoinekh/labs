@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build and start the lab: netbox-docker 5.1.1, NetBox 4.7.4, Custom Objects 1.0.0, Branching 1.2.3, demo data.
+# Build and start the lab: netbox-docker 5.1.1, NetBox 4.7.4, Custom Objects 1.0.1, Branching 1.2.5, demo data.
 set -euo pipefail
 
 NETBOX_DOCKER_TAG="5.1.1"
